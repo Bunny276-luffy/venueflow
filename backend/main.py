@@ -1,29 +1,54 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from routes import gates, zones, alerts, metrics
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+import os
 
 app = FastAPI(
     title="VenueFlow API",
-    description="Backend API for VenueFlow, providing real-time stadium coordination metrics.",
-    version="1.0.0"
+    description="Stadium Crowd Safety & Operations Command Center - Deterministic Simulation Host",
+    version="2.0.0"
 )
 
-# Configure CORS
+# Configure CORS for local development
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, this should be restricted
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "OPTIONS"],
     allow_headers=["*"],
 )
 
-# Include routers
-app.include_router(gates.router, prefix="/api", tags=["Gates"])
-app.include_router(zones.router, prefix="/api", tags=["Zones"])
-app.include_router(alerts.router, prefix="/api", tags=["Alerts"])
-app.include_router(metrics.router, prefix="/api", tags=["Metrics"])
 
-@app.get("/")
-def read_root():
+@app.get("/api/health")
+def health_check():
     """Health check endpoint."""
-    return {"status": "ok", "message": "VenueFlow API is running"}
+    return {
+        "status": "ok",
+        "message": "VenueFlow Deterministic Engine v2.0",
+        "engine": "Little's Law Crowd-Flow"
+    }
+
+
+# Serve frontend static files (when built)
+frontend_build = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend", "dist"))
+if os.path.exists(frontend_build):
+    assets_dir = os.path.join(frontend_build, "assets")
+    if os.path.exists(assets_dir):
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+    @app.get("/{full_path:path}")
+    async def serve_spa(full_path: str):
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="API endpoint not found")
+
+        requested = os.path.abspath(os.path.join(frontend_build, full_path))
+        if full_path and requested.startswith(frontend_build + os.sep) and os.path.isfile(requested):
+            return FileResponse(requested)
+
+        return FileResponse(os.path.join(frontend_build, "index.html"))
