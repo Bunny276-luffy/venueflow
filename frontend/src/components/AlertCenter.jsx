@@ -1,13 +1,22 @@
-import React from 'react';
-import { AlertTriangle, CheckCircle, ShieldAlert, X, Trash2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { AlertTriangle, CheckCircle, ShieldAlert, Trash2, Check } from 'lucide-react';
 
 function formatTimestamp(ts) {
   const date = new Date(ts);
-  if (Number.isNaN(date.getTime())) return 'Unknown time';
-  return date.toLocaleTimeString();
+  if (Number.isNaN(date.getTime())) return 'Unknown';
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
-export default function AlertCenter({ alerts = [], onResolve, onAcknowledge, onDispatch, onClearResolved }) {
+export default function AlertCenter({
+  alerts = [],
+  onResolve,
+  onAcknowledge,
+  onDispatch,
+  onClearResolved
+}) {
+  const [resolvingId, setResolvingId] = useState(null);
+  const [noteText, setNoteText] = useState('');
+
   const sortedAlerts = [...alerts].sort((a, b) => {
     if (a.resolved !== b.resolved) return a.resolved ? 1 : -1;
     const tA = new Date(a.timestamp).getTime() || 0;
@@ -15,104 +24,159 @@ export default function AlertCenter({ alerts = [], onResolve, onAcknowledge, onD
     return tB - tA;
   });
 
+  const activeCount = alerts.filter(a => !a.resolved).length;
   const resolvedCount = alerts.filter(a => a.resolved).length;
 
-  return (
-    <div className="flex flex-col gap-3">
-      {resolvedCount > 0 && typeof onClearResolved === 'function' && (
-        <button
-          type="button"
-          onClick={onClearResolved}
-          className="flex items-center justify-center gap-2 py-1.5 px-3 bg-slate-800 hover:bg-slate-700 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-white rounded-lg border border-white/5 transition-colors"
-        >
-          <Trash2 size={12} />
-          Clear Resolved History ({resolvedCount})
-        </button>
-      )}
+  const openResolveForm = (id) => {
+    setResolvingId(id);
+    setNoteText('');
+  };
 
-      <div className="flex flex-col gap-3 h-[400px] overflow-y-auto pr-2 custom-scrollbar">
-        {sortedAlerts.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-slate-500 gap-2">
-            <CheckCircle size={32} opacity={0.2} />
-            <span className="text-sm font-medium">All zones clear</span>
-          </div>
-        )}
-        {sortedAlerts.map(alert => (
-          <div
-            key={alert.id}
-            className={`p-4 rounded-xl border flex flex-col gap-3 transition-all ${
-              alert.resolved
-                ? 'bg-slate-900/20 border-white/5 opacity-60'
-                : alert.severity === 'danger'
-                  ? 'bg-red-500/10 border-red-500/20'
-                  : 'bg-amber-500/10 border-amber-500/20'
-            }`}
-          >
-            <div className="flex justify-between items-start gap-2">
-              <div className="flex gap-3">
-                {alert.severity === 'danger'
-                  ? <ShieldAlert className="text-red-500" size={18} />
-                  : <AlertTriangle className="text-amber-500" size={18} />}
-                <div className="flex flex-col gap-1">
-                  <span className="text-sm font-bold text-slate-200">{alert.message}</span>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] text-slate-500 uppercase tracking-tighter">
-                      {formatTimestamp(alert.timestamp)}
-                    </span>
-                    {alert.resolved && (
-                      <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400">
-                        Resolved
-                      </span>
+  const confirmResolve = (e, id) => {
+    e.preventDefault();
+    onResolve?.(id, noteText.trim() || 'Resolved by operations officer');
+    setResolvingId(null);
+    setNoteText('');
+  };
+
+  return (
+    <div className="panel" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div className="panel-header">
+        <div className="panel-title-group">
+          <ShieldAlert size={13} color={activeCount > 0 ? '#EF4444' : '#16A34A'} />
+          <span className="panel-title">Incident Ledger</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span className={`kpi-badge ${activeCount > 0 ? 'critical' : 'safe'}`}>
+            {`${activeCount} ACTIVE`}
+          </span>
+          {resolvedCount > 0 && typeof onClearResolved === 'function' && (
+            <button
+              type="button"
+              onClick={onClearResolved}
+              className="ops-btn sm"
+              title="Remove resolved incidents from history"
+            >
+              <Trash2 size={11} />
+              {`Clear (${resolvedCount})`}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="panel-body" style={{ flex: 1 }}>
+        <div className="alert-list scroll-region">
+          {sortedAlerts.length === 0 && (
+            <div className="empty-state">
+              <CheckCircle size={24} color="#16A34A" opacity={0.75} />
+              <span style={{ fontSize: 12, fontWeight: 600, color: '#CBD5E1' }}>All zones clear</span>
+              <span style={{ fontSize: 10 }}>No density or queue-wait thresholds exceeded.</span>
+            </div>
+          )}
+
+          {sortedAlerts.map(alert => {
+            const isResolving = resolvingId === alert.id;
+            return (
+              <div
+                key={alert.id}
+                className={`alert-card ${alert.resolved ? 'resolved' : alert.severity}`}
+              >
+                <div className="alert-top">
+                  <div className="alert-msg-group">
+                    {alert.resolved ? (
+                      <CheckCircle size={14} color="#16A34A" style={{ flexShrink: 0, marginTop: 1 }} />
+                    ) : alert.severity === 'danger' ? (
+                      <ShieldAlert size={14} color="#DC2626" style={{ flexShrink: 0, marginTop: 1 }} />
+                    ) : (
+                      <AlertTriangle size={14} color="#D97706" style={{ flexShrink: 0, marginTop: 1 }} />
                     )}
-                    {!alert.resolved && alert.dispatched && (
-                      <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-400">
-                        Steward Dispatched
-                      </span>
-                    )}
-                    {!alert.resolved && !alert.dispatched && alert.acknowledged && (
-                      <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">
-                        Acknowledged
-                      </span>
-                    )}
+                    <div style={{ minWidth: 0 }}>
+                      <div className="alert-message">{alert.message}</div>
+                      <div className="alert-meta">
+                        <span>{formatTimestamp(alert.timestamp)}</span>
+                        {alert.resolved && <span className="kpi-badge safe">Resolved</span>}
+                        {!alert.resolved && alert.dispatched && (
+                          <span className="kpi-badge neutral" style={{ color: '#93C5FD', borderColor: 'rgba(37,99,235,0.45)' }}>
+                            Steward Dispatched
+                          </span>
+                        )}
+                        {!alert.resolved && !alert.dispatched && alert.acknowledged && (
+                          <span className="kpi-badge elevated">Acknowledged</span>
+                        )}
+                        {!alert.resolved && !alert.acknowledged && !alert.dispatched && (
+                          <span className={`kpi-badge ${alert.severity === 'danger' ? 'critical' : 'elevated'}`}>
+                            Open
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-              {!alert.resolved && (
-                <button
-                  type="button"
-                  onClick={() => onResolve(alert.id)}
-                  aria-label="Resolve alert"
-                  title="Mark resolved"
-                  className="text-slate-500 hover:text-white p-1"
-                >
-                  <X size={16} />
-                </button>
-              )}
-            </div>
 
-            {!alert.resolved && (
-              <div className="flex gap-2">
-                {!alert.acknowledged && (
-                  <button
-                    type="button"
-                    onClick={() => onAcknowledge(alert.id)}
-                    className="flex-1 py-1.5 bg-slate-800 hover:bg-slate-700 text-[10px] font-bold uppercase rounded-md border border-white/5 transition-colors"
-                  >
-                    Acknowledge
-                  </button>
+                {alert.resolved && alert.resolutionNote && (
+                  <div className="alert-note">
+                    {`Audit Note: ${alert.resolutionNote}`}
+                  </div>
                 )}
-                <button
-                  type="button"
-                  onClick={() => onDispatch(alert.id)}
-                  disabled={Boolean(alert.dispatched)}
-                  className="flex-1 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-[10px] font-bold uppercase rounded-md transition-colors shadow-lg shadow-indigo-500/10"
-                >
-                  {alert.dispatched ? 'Dispatched...' : 'Dispatch Steward'}
-                </button>
+
+                {!alert.resolved && !isResolving && (
+                  <div className="alert-actions">
+                    {!alert.acknowledged && (
+                      <button
+                        type="button"
+                        onClick={() => onAcknowledge?.(alert.id)}
+                        className="ops-btn sm"
+                      >
+                        Acknowledge
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={Boolean(alert.dispatched)}
+                      onClick={() => onDispatch?.(alert.id)}
+                      className="ops-btn sm blue"
+                    >
+                      {alert.dispatched ? 'Dispatched' : 'Dispatch Steward'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openResolveForm(alert.id)}
+                      aria-label="Resolve alert"
+                      className="ops-btn sm green"
+                    >
+                      <Check size={11} />
+                      Resolve Incident
+                    </button>
+                  </div>
+                )}
+
+                {!alert.resolved && isResolving && (
+                  <form className="resolve-form" onSubmit={(e) => confirmResolve(e, alert.id)}>
+                    <input
+                      type="text"
+                      value={noteText}
+                      onChange={(e) => setNoteText(e.target.value)}
+                      placeholder="Resolution note (e.g., relief lanes opened)"
+                      aria-label="Resolution note"
+                      className="ops-input"
+                      autoFocus
+                    />
+                    <button type="submit" className="ops-btn sm green">
+                      Confirm
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setResolvingId(null)}
+                      className="ops-btn sm"
+                    >
+                      Cancel
+                    </button>
+                  </form>
+                )}
               </div>
-            )}
-          </div>
-        ))}
+            );
+          })}
+        </div>
       </div>
     </div>
   );

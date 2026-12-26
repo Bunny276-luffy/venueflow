@@ -1,47 +1,46 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import StadiumBowl from './components/StadiumBowl';
 import Controls from './components/Controls';
+import TelemetryTrend from './components/TelemetryTrend';
 import AlertCenter from './components/AlertCenter';
 import ExportPanel from './components/ExportPanel';
 import OperatorDrawer from './components/OperatorDrawer';
 import {
   CrowdSimulation,
-  INITIAL_STATE,
+  SCENARIOS,
+  MAX_LANES_PER_GATE,
+  buildScenarioPreset,
   getAverageWaitTime,
-  getBlockedGateCount
+  getBlockedGateCount,
+  getDensityBand,
+  getMaxGateWaitTime,
+  getPeakDensityZone,
+  getTotalCapacity,
+  getZoneDensity,
+  loadPersistedAlerts,
+  savePersistedAlerts
 } from './engine/simulation';
-import { Users, Timer, DoorOpen, ShieldAlert, Activity } from 'lucide-react';
-
-const ALERT_STORAGE_KEY = 'venueflow_alert_history_v2';
-
-function loadPersistedAlerts() {
-  try {
-    const raw = window.localStorage.getItem(ALERT_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      a => a && typeof a === 'object' && a.id !== undefined && typeof a.message === 'string'
-    );
-  } catch {
-    return [];
-  }
-}
-
-function savePersistedAlerts(alerts) {
-  try {
-    window.localStorage.setItem(ALERT_STORAGE_KEY, JSON.stringify(alerts));
-  } catch {
-    // Ignore storage quota or private-mode access errors
-  }
-}
+import { checkBackendHealth } from './config/api';
+import { Users, Activity, Clock, ShieldAlert } from 'lucide-react';
 
 function createInitialSimulation() {
   const persistedAlerts = loadPersistedAlerts();
+  const preset = buildScenarioPreset(SCENARIOS.PRE_MATCH_SURGE);
   return new CrowdSimulation({
-    ...INITIAL_STATE,
+    ...preset,
     alerts: persistedAlerts
   });
+}
+
+function BrandMark() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2" y="5" width="20" height="14" rx="5.5" stroke="#2563EB" strokeWidth="2.2" />
+      <rect x="6.5" y="9" width="11" height="6" rx="1" fill="#16A34A" fillOpacity="0.9" />
+      <line x1="12" y1="9" x2="12" y2="15" stroke="#090D16" strokeWidth="1.2" />
+      <circle cx="12" cy="12" r="1.4" stroke="#090D16" strokeWidth="0.9" />
+    </svg>
+  );
 }
 
 function App() {
@@ -50,32 +49,34 @@ function App() {
     simRef.current = createInitialSimulation();
   }
 
-  const dispatchTimersRef = useRef(new Set());
-
   const [simState, setSimState] = useState(() => simRef.current.getSnapshot());
   const [isPaused, setIsPaused] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState('north-concourse');
   const [lastActionAt, setLastActionAt] = useState(null);
+  const [apiStatus, setApiStatus] = useState({
+    mode: 'standalone',
+    ok: true,
+    label: 'Standalone Client Engine'
+  });
 
   const syncState = useCallback(() => {
     setSimState(simRef.current.getSnapshot());
   }, []);
 
   const recordAction = useCallback(() => {
-    setLastActionAt(new Date().toLocaleTimeString());
-  }, []);
-
-  const clearDispatchTimers = useCallback(() => {
-    dispatchTimersRef.current.forEach(timerId => clearTimeout(timerId));
-    dispatchTimersRef.current.clear();
+    setLastActionAt(
+      new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    );
   }, []);
 
   useEffect(() => {
-    return () => {
-      clearDispatchTimers();
-    };
-  }, [clearDispatchTimers]);
+    const controller = new AbortController();
+    checkBackendHealth(controller.signal).then(result => {
+      setApiStatus(result);
+    });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     savePersistedAlerts(simState.alerts);
@@ -92,13 +93,24 @@ function App() {
   }, [tick, speed]);
 
   const handleScenarioChange = (scenario) => {
-    simRef.current.setScenario(scenario);
+    if (scenario === SCENARIOS.EMERGENCY_EVACUATION && simRef.current.getState().totalAttendance > 0) {
+      // Invert flow on the live stadium crowd during an emergency evacuation
+      simRef.current.setScenario(scenario);
+    } else {
+      simRef.current.loadPreset(scenario, true);
+    }
     recordAction();
     syncState();
   };
 
   const handleUpdateGate = (id, updates) => {
     simRef.current.updateGate(id, updates);
+    recordAction();
+    syncState();
+  };
+
+  const handleOpenReliefTurnstiles = (id, count) => {
+    simRef.current.openReliefTurnstiles(id, count);
     recordAction();
     syncState();
   };
@@ -116,7 +128,6 @@ function App() {
   };
 
   const handleReset = () => {
-    clearDispatchTimers();
     simRef.current.reset(true);
     setSelectedId(null);
     setIsPaused(true);
@@ -124,8 +135,8 @@ function App() {
     syncState();
   };
 
-  const handleResolveAlert = useCallback((id) => {
-    simRef.current.resolveAlert(id);
+  const handleResolveAlert = useCallback((id, note) => {
+    simRef.current.resolveAlert(id, note);
     recordAction();
     syncState();
   }, [recordAction, syncState]);
@@ -141,12 +152,6 @@ function App() {
     if (!dispatched) return;
     recordAction();
     syncState();
-
-    const timerId = setTimeout(() => {
-      dispatchTimersRef.current.delete(timerId);
-      handleResolveAlert(id);
-    }, 2000);
-    dispatchTimersRef.current.add(timerId);
   };
 
   const handleClearResolved = () => {
@@ -160,135 +165,207 @@ function App() {
     simState.zones.find(z => z.id === selectedId) ||
     null;
 
+  const totalCapacity = getTotalCapacity(simState.zones);
+  const capacityPct = totalCapacity > 0
+    ? Math.min(100, Math.round((simState.totalAttendance / totalCapacity) * 100))
+    : 0;
+  const totalNetFlow = simState.zones.reduce((sum, z) => sum + (Number(z.netFlow) || 0), 0);
+
+  const { zone: peakZone, density: peakDensity } = getPeakDensityZone(simState.zones);
+  const peakBand = getDensityBand(peakDensity);
+
   const avgWaitTime = getAverageWaitTime(simState.gates);
+  const maxWaitInfo = getMaxGateWaitTime(simState.gates);
   const blockedGateCount = getBlockedGateCount(simState.gates);
-  const openGateCount = simState.gates.filter(g => g.status === 'Open').length;
+  const totalOpenLanes = simState.gates.reduce(
+    (sum, g) => sum + (g.status === 'Open' ? g.lanes : 0),
+    0
+  );
+  const maxTotalLanes = simState.gates.length * MAX_LANES_PER_GATE;
+
   const activeAlerts = simState.alerts.filter(a => !a.resolved);
   const criticalCount = activeAlerts.filter(a => a.severity === 'danger').length;
+  const warningCount = activeAlerts.length - criticalCount;
 
   const exportMetrics = {
     scenario: simState.scenario,
     tickCount: simState.tickCount,
     totalAttendance: simState.totalAttendance,
+    capacityUtilizationPct: capacityPct,
+    peakDensityPaxPerM2: Number(peakDensity.toFixed(2)),
+    peakZone: peakZone?.name || null,
     avgWaitTimeMinutes: avgWaitTime,
+    maxWaitTimeMinutes: Number.isFinite(maxWaitInfo.waitMinutes) ? maxWaitInfo.waitMinutes : 'BLOCKED',
     blockedGates: blockedGateCount,
     gates: simState.gates,
-    zones: simState.zones
+    zones: simState.zones.map(z => ({
+      ...z,
+      densityPaxPerM2: Number(getZoneDensity(z).toFixed(2)),
+      fruinBand: getDensityBand(getZoneDensity(z)).fruin
+    }))
   };
 
-  return (
-    <div className="min-h-screen bg-[#090D16] text-slate-200 font-sans">
-      {/* Background patterns */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-indigo-500/10 blur-[120px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-emerald-500/10 blur-[120px] rounded-full" />
-      </div>
+  const maxWaitAccent = maxWaitInfo.hasBlocked || maxWaitInfo.waitMinutes > 15
+    ? 'accent-red'
+    : maxWaitInfo.waitMinutes >= 8
+      ? 'accent-amber'
+      : 'accent-green';
 
-      <header className="relative border-b border-white/5 bg-slate-900/50 backdrop-blur-md px-8 py-4 flex justify-between items-center z-10">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
-            <Activity className="text-white" size={24} />
+  const peakAccent = peakBand.key === 'critical'
+    ? 'accent-red'
+    : peakBand.key === 'surge'
+      ? 'accent-orange'
+      : peakBand.key === 'elevated'
+        ? 'accent-amber'
+        : 'accent-green';
+
+  return (
+    <div className="app-shell">
+      <header className="command-header">
+        <div className="brand-group">
+          <div className="brand-mark">
+            <BrandMark />
           </div>
           <div>
-            <h1 className="text-xl font-black tracking-tighter text-white">
-              VENUE<span className="text-indigo-500">FLOW</span>{' '}
-              <span className="text-[10px] font-bold bg-indigo-500/20 px-2 py-0.5 rounded-md text-indigo-400 ml-2">PRO v2.0</span>
-            </h1>
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-              Stadium Safety Command Center &bull; Tick #{simState.tickCount}
+            <div className="brand-title-row">
+              <h1 className="brand-title">VENUEFLOW</h1>
+              <span className="brand-tag">Ops Command</span>
+            </div>
+            <p className="brand-subtitle">
+              Deterministic Crowd Safety Engine · Little&apos;s Law &amp; Fruin LoS
             </p>
           </div>
         </div>
 
-        <div className="flex gap-8 items-center">
-          <div className="flex flex-col items-end">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Total Attendance</span>
-            <div className="flex items-center gap-2">
-              <Users size={14} className="text-indigo-400" />
-              <span className="text-xl font-mono font-bold text-slate-100">{simState.totalAttendance.toLocaleString()}</span>
+        <Controls
+          scenario={simState.scenario}
+          speed={speed}
+          tickCount={simState.tickCount}
+          onScenarioChange={handleScenarioChange}
+          onSpeedChange={setSpeed}
+          onPlayPause={() => setIsPaused(prev => !prev)}
+          isPaused={isPaused}
+          onReset={handleReset}
+        />
+      </header>
+
+      <main className="workspace">
+        {/* Top KPI Telemetry Strip */}
+        <section className="kpi-strip" aria-label="Key telemetry metrics">
+          <div className="kpi-card accent-blue">
+            <div className="kpi-top">
+              <span className="kpi-label">Total Attendance</span>
+              <Users size={13} color="#60A5FA" />
+            </div>
+            <div className="kpi-value-row">
+              <span className="kpi-value">{simState.totalAttendance.toLocaleString()}</span>
+              <span className="kpi-unit">{`/ ${(totalCapacity / 1000).toFixed(0)}k`}</span>
+            </div>
+            <div className="meter-track">
+              <div className="meter-fill" style={{ width: `${capacityPct}%`, backgroundColor: '#2563EB' }} />
+            </div>
+            <div className="kpi-foot">
+              <span>{`${capacityPct}% capacity`}</span>
+              <span className="mono">{`Net ${totalNetFlow >= 0 ? '+' : ''}${totalNetFlow}/m`}</span>
             </div>
           </div>
-          <div className="flex flex-col items-end">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">System Status</span>
-            <div className="flex items-center gap-2 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
-              <div className={`w-2 h-2 rounded-full bg-emerald-500 ${isPaused ? '' : 'animate-pulse'} shadow-[0_0_8px_#10b981]`} />
-              <span className="text-[10px] font-black text-emerald-500 uppercase">
-                {isPaused ? 'Paused' : 'Live'} Deterministic Engine
+
+          <button
+            type="button"
+            className={`kpi-card clickable ${peakAccent}`}
+            onClick={() => peakZone && setSelectedId(peakZone.id)}
+          >
+            <div className="kpi-top">
+              <span className="kpi-label">Peak Density</span>
+              <span className={`kpi-badge ${peakBand.key}`}>{peakBand.shortLabel}</span>
+            </div>
+            <div className="kpi-value-row">
+              <span className="kpi-value">{peakDensity.toFixed(2)}</span>
+              <span className="kpi-unit">pax/m²</span>
+            </div>
+            <div className="meter-track">
+              <div
+                className="meter-fill"
+                style={{ width: `${Math.min(100, (peakDensity / 4.2) * 100)}%`, backgroundColor: peakBand.color }}
+              />
+            </div>
+            <div className="kpi-foot">
+              <span>{peakZone ? peakZone.name : 'No data'}</span>
+              <span className="mono">{peakBand.fruin}</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className={`kpi-card clickable ${maxWaitAccent}`}
+            onClick={() => maxWaitInfo.gate && setSelectedId(maxWaitInfo.gate.id)}
+          >
+            <div className="kpi-top">
+              <span className="kpi-label">Max Gate Queue Wait</span>
+              <Clock size={13} color={maxWaitInfo.hasBlocked || maxWaitInfo.waitMinutes > 15 ? '#DC2626' : '#94A3B8'} />
+            </div>
+            <div className="kpi-value-row">
+              <span className="kpi-value">
+                {maxWaitInfo.hasBlocked ? 'BLOCKED' : maxWaitInfo.waitMinutes}
+              </span>
+              {!maxWaitInfo.hasBlocked && <span className="kpi-unit">min</span>}
+            </div>
+            <div className="kpi-foot" style={{ marginTop: 4 }}>
+              <span>{maxWaitInfo.gate ? `${maxWaitInfo.gate.name} · avg ${avgWaitTime}m` : 'No gates'}</span>
+              <span className="mono">{`${totalOpenLanes}/${maxTotalLanes} lanes`}</span>
+            </div>
+          </button>
+
+          <div className={`kpi-card ${criticalCount > 0 ? 'accent-red' : warningCount > 0 ? 'accent-amber' : 'accent-green'}`}>
+            <div className="kpi-top">
+              <span className="kpi-label">Active Safety Alerts</span>
+              <ShieldAlert size={13} color={criticalCount > 0 ? '#DC2626' : warningCount > 0 ? '#D97706' : '#16A34A'} />
+            </div>
+            <div className="kpi-value-row">
+              <span className="kpi-value">{activeAlerts.length}</span>
+              <span className="kpi-unit">{`${criticalCount} crit · ${warningCount} warn`}</span>
+            </div>
+            <div className="kpi-foot" style={{ marginTop: 4 }}>
+              <span>{blockedGateCount > 0 ? `${blockedGateCount} gate blocked` : 'All turnstiles reporting'}</span>
+              <span className="mono" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <Activity size={11} />
+                {simState.alerts.length} log
               </span>
             </div>
           </div>
-        </div>
-      </header>
+        </section>
 
-      <main className="relative grid grid-cols-12 gap-6 p-8 z-10">
-        {/* Left Column: Map & Controls */}
-        <div className="col-span-8 flex flex-col gap-6">
-          <section className="bg-slate-900/50 rounded-2xl border border-white/5 overflow-hidden shadow-2xl relative">
-            <div className="absolute top-4 left-4 z-20 flex flex-col gap-1 pointer-events-none">
-              <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Live Heatmap Overlay</h2>
-              <div className="text-[10px] text-slate-500 font-mono italic">Click any zone or gate to inspect &amp; intervene</div>
-            </div>
+        {/* Main Command Grid */}
+        <section className="ops-grid">
+          <div className="left-column">
             <StadiumBowl
               zones={simState.zones}
               gates={simState.gates}
+              scenario={simState.scenario}
               selectedId={selectedId}
               onZoneClick={(id) => setSelectedId(id)}
             />
-          </section>
-
-          <div className="grid grid-cols-2 gap-6">
-            <Controls
-              scenario={simState.scenario}
-              speed={speed}
-              onScenarioChange={handleScenarioChange}
-              onSpeedChange={setSpeed}
-              onPlayPause={() => setIsPaused(prev => !prev)}
-              isPaused={isPaused}
-              onReset={handleReset}
+            <TelemetryTrend
+              history={simState.history}
+              zones={simState.zones}
+              selectedId={selectedId}
+              onSelectZone={(id) => setSelectedId(id)}
             />
-            <ExportPanel alerts={simState.alerts} metrics={exportMetrics} />
           </div>
-        </div>
 
-        {/* Right Column: Alerts & Real-time Metrics */}
-        <div className="col-span-4 flex flex-col gap-6">
-          <section className="grid grid-cols-2 gap-4">
-            <div className="bg-slate-900/50 p-4 rounded-2xl border border-white/5 flex flex-col gap-1">
-              <Timer size={16} className="text-indigo-400" />
-              <span className="text-[10px] font-bold text-slate-500 uppercase mt-2">Avg Wait Time</span>
-              <span className="text-2xl font-bold text-slate-100">
-                {avgWaitTime} <small className="text-xs text-slate-500">min</small>
-              </span>
-              {blockedGateCount > 0 && (
-                <span className="text-[10px] font-bold text-red-400 uppercase">
-                  {blockedGateCount} gate{blockedGateCount > 1 ? 's' : ''} blocked
-                </span>
-              )}
-            </div>
-            <div className="bg-slate-900/50 p-4 rounded-2xl border border-white/5 flex flex-col gap-1">
-              <DoorOpen size={16} className="text-emerald-400" />
-              <span className="text-[10px] font-bold text-slate-500 uppercase mt-2">Open Gates</span>
-              <span className="text-2xl font-bold text-slate-100">
-                {openGateCount} <small className="text-xs text-slate-500">/ {simState.gates.length}</small>
-              </span>
-            </div>
-            <div className="col-span-2 bg-slate-900/50 p-4 rounded-2xl border border-white/5 flex flex-col gap-1 relative overflow-hidden">
-              <ShieldAlert size={16} className="text-red-400" />
-              <span className="text-[10px] font-bold text-slate-500 uppercase mt-2">Critical Bottlenecks</span>
-              <span className="text-2xl font-bold text-slate-100">{criticalCount}</span>
-              <div className="absolute right-[-20px] bottom-[-20px] opacity-10 pointer-events-none">
-                <ShieldAlert size={100} />
-              </div>
-            </div>
-          </section>
+          <div className="right-column">
+            <OperatorDrawer
+              selectedItem={selectedItem}
+              zones={simState.zones}
+              tickCount={simState.tickCount}
+              lastActionAt={lastActionAt}
+              onUpdateGate={handleUpdateGate}
+              onOpenReliefTurnstiles={handleOpenReliefTurnstiles}
+              onDivertFlow={handleDivertFlow}
+              onTriggerEgress={handleTriggerEgress}
+              onClose={() => setSelectedId(null)}
+            />
 
-          <section className="flex-1 bg-slate-900/50 rounded-2xl border border-white/5 p-6 flex flex-col gap-4 shadow-2xl">
-            <div className="flex justify-between items-center">
-              <h2 className="text-xs font-bold text-slate-100 uppercase tracking-widest">Live Alert Feed</h2>
-              <span className="text-[10px] bg-red-500/20 text-red-500 px-2 py-0.5 rounded-md font-black">
-                {activeAlerts.length} ACTIVE
-              </span>
-            </div>
             <AlertCenter
               alerts={simState.alerts}
               onResolve={handleResolveAlert}
@@ -296,25 +373,19 @@ function App() {
               onDispatch={handleDispatchSteward}
               onClearResolved={handleClearResolved}
             />
-          </section>
-        </div>
+
+            <ExportPanel
+              alerts={simState.alerts}
+              metrics={exportMetrics}
+              apiStatus={apiStatus}
+            />
+          </div>
+        </section>
       </main>
 
-      <OperatorDrawer
-        selectedItem={selectedItem}
-        zones={simState.zones}
-        tickCount={simState.tickCount}
-        lastActionAt={lastActionAt}
-        onUpdateGate={handleUpdateGate}
-        onDivertFlow={handleDivertFlow}
-        onTriggerEgress={handleTriggerEgress}
-        onClose={() => setSelectedId(null)}
-      />
-
-      <footer className="relative z-10 px-8 py-6 border-t border-white/5 text-center">
-        <p className="text-[10px] font-bold text-slate-600 uppercase tracking-[0.2em]">
-          Restricted Access &bull; Stadium Ops Command &bull; &copy; 2026 VenueFlow Systems
-        </p>
+      <footer className="ops-footer">
+        <span>VENUEFLOW DETERMINISTIC SAFETY SIMULATION · ZERO RANDOM NOISE</span>
+        <span>THRESHOLD MODEL: FRUIN / UK GREEN GUIDE (&gt; 3.5 PAX/M² CRITICAL CRUSH)</span>
       </footer>
     </div>
   );

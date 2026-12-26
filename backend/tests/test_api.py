@@ -21,3 +21,15 @@ def test_health_check():
 def test_unknown_api_route_returns_404():
     response = client.get("/api/does-not-exist")
     assert response.status_code == 404
+
+
+def test_cors_origins_env_parsing(monkeypatch):
+    from main import _get_allowed_origins
+
+    monkeypatch.setenv("CORS_ORIGINS", "https://venueflow.vercel.app/, https://ops.example.com")
+    monkeypatch.setenv("FRONTEND_URL", "https://preview.venueflow.vercel.app/")
+    assert _get_allowed_origins() == [
+        "https://venueflow.vercel.app",
+        "https://ops.example.com",
+        "https://preview.venueflow.vercel.app",
+    ]

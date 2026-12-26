@@ -5,11 +5,20 @@ import {
   INITIAL_STATE,
   MAX_LANES_PER_GATE,
   THROUGHPUT_PER_LANE,
+  ALERT_STORAGE_KEY,
+  LEGACY_ALERT_STORAGE_KEY,
+  STORAGE_SCHEMA_VERSION,
+  buildScenarioPreset,
+  getDensityBand,
   getGateThroughput,
   getGateWaitTime,
   getZoneDensity,
   getAverageWaitTime,
-  getBlockedGateCount
+  getMaxGateWaitTime,
+  getBlockedGateCount,
+  getPeakDensityZone,
+  loadPersistedAlerts,
+  savePersistedAlerts
 } from './simulation';
 
 describe('CrowdSimulation Engine', () => {
@@ -17,7 +26,7 @@ describe('CrowdSimulation Engine', () => {
 
   beforeEach(() => {
     sim = new CrowdSimulation(INITIAL_STATE, {
-      nowFn: () => '2026-12-23T15:00:00.000Z'
+      nowFn: () => '2026-12-26T15:00:00.000Z'
     });
   });
 
@@ -27,11 +36,12 @@ describe('CrowdSimulation Engine', () => {
     expect(state.totalAttendance).toBe(0);
     expect(state.gates.length).toBe(5);
     expect(state.gates.every(g => g.throughput === g.lanes * THROUGHPUT_PER_LANE)).toBe(true);
+    expect(Array.isArray(state.history)).toBe(true);
   });
 
   it('should be 100% deterministic across identical runs', () => {
-    const simA = new CrowdSimulation(INITIAL_STATE, { nowFn: () => '2026-12-23T15:00:00.000Z' });
-    const simB = new CrowdSimulation(INITIAL_STATE, { nowFn: () => '2026-12-23T15:00:00.000Z' });
+    const simA = new CrowdSimulation(INITIAL_STATE, { nowFn: () => '2026-12-26T15:00:00.000Z' });
+    const simB = new CrowdSimulation(INITIAL_STATE, { nowFn: () => '2026-12-26T15:00:00.000Z' });
 
     for (let i = 0; i < 15; i++) {
       simA.tick();
@@ -44,34 +54,56 @@ describe('CrowdSimulation Engine', () => {
   it('should process arrivals in NORMAL_INGRESS scenario and conserve flow', () => {
     sim.tick();
     const state = sim.getState();
-    // Tick 1: baseArrivalRate = 15, arrivals = 15 + (1 % 5) = 16 per gate.
-    // Throughput = 5 lanes * 3 pax/min = 15 per gate.
-    // Served = min(16, 15) = 15 per gate -> queue = 1, totalAttendance = 75.
     expect(state.gates[0].queue).toBe(1);
     expect(state.totalAttendance).toBe(75);
     const totalZonePax = state.zones.reduce((sum, z) => sum + z.pax, 0);
     expect(totalZonePax).toBe(state.totalAttendance);
-    // East & West concourses receive 15 each from Gate C / Gate E, then 10% (1 pax) moves to Upper Deck on odd tick 1
     expect(state.zones.find(z => z.id === 'north-concourse').pax).toBe(27);
     expect(state.zones.find(z => z.id === 'east-concourse').pax).toBe(14);
     expect(state.zones.find(z => z.id === 'south-concourse').pax).toBe(14);
     expect(state.zones.find(z => z.id === 'west-concourse').pax).toBe(14);
     expect(state.zones.find(z => z.id === 'upper-deck').pax).toBe(6);
+    expect(state.zones.find(z => z.id === 'north-concourse').inflow).toBe(30);
+    expect(state.zones.find(z => z.id === 'north-concourse').outflow).toBe(3);
+    expect(state.zones.find(z => z.id === 'north-concourse').netFlow).toBe(27);
   });
 
   it('should handle PRE_MATCH_SURGE correctly', () => {
     sim.setScenario(SCENARIOS.PRE_MATCH_SURGE);
     sim.tick();
     const state = sim.getState();
-    // Tick 1: baseArrivalRate = 45, arrivals = 45 + (1 % 5) = 46 per gate.
-    // Throughput = 15 per gate. Queue = 31 per gate.
     expect(state.gates[0].queue).toBe(31);
     expect(state.totalAttendance).toBe(15 * 5);
   });
 
+  it('should enforce exact headcount conservation across all scenario presets', () => {
+    Object.values(SCENARIOS).forEach(scenario => {
+      const preset = buildScenarioPreset(scenario);
+      const sumZones = preset.zones.reduce((sum, z) => sum + z.pax, 0);
+      expect(sumZones).toBe(preset.totalAttendance);
+      expect(preset.totalAttendance).toBeGreaterThan(0);
+      expect(preset.history.length).toBeGreaterThanOrEqual(5);
+    });
+
+    const surge = buildScenarioPreset(SCENARIOS.PRE_MATCH_SURGE);
+    const peak = getPeakDensityZone(surge.zones);
+    expect(peak.density).toBeGreaterThan(3.5);
+    expect(getDensityBand(peak.density).key).toBe('critical');
+  });
+
+  it('should map Fruin density bands accurately across thresholds', () => {
+    expect(getDensityBand(0.5).key).toBe('safe');
+    expect(getDensityBand(1.99).key).toBe('safe');
+    expect(getDensityBand(2.0).key).toBe('elevated');
+    expect(getDensityBand(2.99).key).toBe('elevated');
+    expect(getDensityBand(3.0).key).toBe('surge');
+    expect(getDensityBand(3.5).key).toBe('surge');
+    expect(getDensityBand(3.51).key).toBe('critical');
+  });
+
   it('should conserve exact integer headcount on odd splits during HALFTIME_RUSH', () => {
     const state = sim.getState();
-    state.zones.find(z => z.id === 'lower-bowl').pax = 2020; // 5% = 101 (odd!)
+    state.zones.find(z => z.id === 'lower-bowl').pax = 2020;
     state.zones.find(z => z.id === 'upper-deck').pax = 0;
     state.totalAttendance = 2020;
 
@@ -86,8 +118,8 @@ describe('CrowdSimulation Engine', () => {
   it('should evacuate bowl and concourses completely during EMERGENCY_EVACUATION', () => {
     const state = sim.getState();
     state.zones.find(z => z.id === 'north-concourse').pax = 1000;
-    state.zones.find(z => z.id === 'lower-bowl').pax = 201; // odd number test
-    state.gates[0].queue = 50; // must NOT enter stadium during evacuation
+    state.zones.find(z => z.id === 'lower-bowl').pax = 201;
+    state.gates[0].queue = 50;
     state.totalAttendance = 1201;
 
     sim.setScenario(SCENARIOS.EMERGENCY_EVACUATION);
@@ -99,7 +131,6 @@ describe('CrowdSimulation Engine', () => {
     expect(after.gates[0].queue).toBe(50);
     expect(after.totalAttendance).toBeLessThan(1201);
 
-    // Run until completely evacuated (no stuck 1-2 pax floor() remainder)
     for (let i = 0; i < 60; i++) {
       sim.tick();
     }
@@ -116,7 +147,6 @@ describe('CrowdSimulation Engine', () => {
     expect(sim.getState().alerts[0].severity).toBe('danger');
     expect(sim.getState().alerts[0].message).toContain('CRITICAL DENSITY');
 
-    // Change density slightly while still critical; must update in place, not spam duplicate
     state.zones[0].pax = 6000; // 4.00 pax/m2
     sim.checkThresholds();
     expect(sim.getState().alerts.length).toBe(1);
@@ -124,14 +154,28 @@ describe('CrowdSimulation Engine', () => {
   });
 
   it('should trigger wait-time alert when queue exceeds 15 min or gate is closed with queue', () => {
-    sim.updateGate('gate-a', { queue: 240 }); // 240 / 15 = 16 min
-    expect(sim.getState().alerts.some(a => a.message.includes('LONG QUEUE') && a.message.includes('16m'))).toBe(true);
+    sim.updateGate('gate-a', { queue: 240 }); // 240 / 15 = 16.0 min
+    expect(sim.getState().alerts.some(a => a.message.includes('LONG QUEUE') && a.message.includes('16.0m'))).toBe(true);
 
-    // Close Gate B with queued spectators -> must report BLOCKED/CLOSED without NaN/Infinity crash
     sim.updateGate('gate-b', { status: 'Closed', queue: 10 });
     expect(getGateWaitTime(sim.getState().gates.find(g => g.id === 'gate-b'))).toBe(Infinity);
     expect(getBlockedGateCount(sim.getState().gates)).toBe(1);
+    expect(getMaxGateWaitTime(sim.getState().gates).hasBlocked).toBe(true);
     expect(sim.getState().alerts.some(a => a.message.includes('Gate B') && a.message.includes('BLOCKED/CLOSED'))).toBe(true);
+  });
+
+  it('should reduce wait time deterministically when relief turnstiles are opened', () => {
+    sim.updateGate('gate-a', { lanes: 5, queue: 285 }); // 285 / 15 = 19 min
+    const beforeWait = getGateWaitTime(sim.getState().gates.find(g => g.id === 'gate-a'));
+    expect(beforeWait).toBe(19);
+
+    const added = sim.openReliefTurnstiles('gate-a', 2);
+    expect(added).toBe(2);
+    const gateAfter = sim.getState().gates.find(g => g.id === 'gate-a');
+    expect(gateAfter.lanes).toBe(7);
+    expect(gateAfter.throughput).toBe(21);
+    expect(gateAfter.reliefLanesAdded).toBe(2);
+    expect(getGateWaitTime(gateAfter)).toBeCloseTo(285 / 21, 5);
   });
 
   it('should safely handle 0 area, 0 capacity, 0 lanes, and negative values', () => {
@@ -163,17 +207,14 @@ describe('CrowdSimulation Engine', () => {
     expect(sim.getState().gates.find(g => g.id === 'gate-a').lanes).toBe(10);
     expect(sim.getState().gates.find(g => g.id === 'gate-a').throughput).toBe(10 * THROUGHPUT_PER_LANE);
 
-    // Clamp max and min lanes
     sim.updateGate('gate-a', { lanes: 999 });
     expect(sim.getState().gates.find(g => g.id === 'gate-a').lanes).toBe(MAX_LANES_PER_GATE);
     sim.updateGate('gate-a', { lanes: -5 });
     expect(sim.getState().gates.find(g => g.id === 'gate-a').lanes).toBe(0);
 
-    // Invalid scenario must be rejected
     expect(sim.setScenario('Fake Scenario')).toBe(false);
     expect(sim.getState().scenario).toBe(SCENARIOS.NORMAL_INGRESS);
 
-    // Divert flow conserves total pax exactly
     const state = sim.getState();
     state.zones.find(z => z.id === 'north-concourse').pax = 1000;
     state.totalAttendance = 1000;
@@ -182,14 +223,13 @@ describe('CrowdSimulation Engine', () => {
     expect(sim.getState().zones.find(z => z.id === 'north-concourse').pax).toBe(750);
     expect(sim.getState().zones.find(z => z.id === 'east-concourse').pax).toBe(250);
 
-    // Local egress reduces zone pax and totalAttendance identically
     const evacuated = sim.triggerLocalEgress('north-concourse', 0.5);
     expect(evacuated).toBe(375);
     expect(sim.getState().zones.find(z => z.id === 'north-concourse').pax).toBe(375);
     expect(sim.getState().totalAttendance).toBe(625);
   });
 
-  it('should manage alert lifecycle and preserve resolved history on reset', () => {
+  it('should manage alert lifecycle with resolution audit notes and preserve history on reset', () => {
     sim.getState().zones[0].pax = 6000;
     sim.checkThresholds();
     const alertId = sim.getState().alerts[0].id;
@@ -200,7 +240,12 @@ describe('CrowdSimulation Engine', () => {
     expect(sim.dispatchSteward(alertId)).toBe(true);
     expect(sim.getState().alerts[0].dispatched).toBe(true);
 
-    // Reset with history preservation resolves active alerts instead of dropping audit trail
+    expect(sim.resolveAlert(alertId, 'Opened auxiliary turnstiles at Gate A')).toBe(true);
+    const resolved = sim.getState().alerts[0];
+    expect(resolved.resolved).toBe(true);
+    expect(resolved.resolvedAt).toBe('2026-12-26T15:00:00.000Z');
+    expect(resolved.resolutionNote).toBe('Opened auxiliary turnstiles at Gate A');
+
     sim.reset(true);
     expect(sim.getState().tickCount).toBe(0);
     expect(sim.getState().totalAttendance).toBe(0);
@@ -209,6 +254,28 @@ describe('CrowdSimulation Engine', () => {
 
     sim.clearResolvedAlerts();
     expect(sim.getState().alerts.length).toBe(0);
+  });
+
+  it('should migrate legacy v2 alert history to versioned v3 localStorage schema', () => {
+    const store = new Map();
+    const mockStorage = {
+      getItem: (k) => store.has(k) ? store.get(k) : null,
+      setItem: (k, v) => store.set(k, v)
+    };
+
+    mockStorage.setItem(LEGACY_ALERT_STORAGE_KEY, JSON.stringify([
+      { id: 7, sourceKey: 'density:north-concourse', message: 'Legacy alert', severity: 'danger', timestamp: '2026-12-23T15:00:00.000Z', resolved: false }
+    ]));
+
+    const migrated = loadPersistedAlerts(mockStorage);
+    expect(migrated.length).toBe(1);
+    expect(migrated[0].resolutionNote).toBe('');
+    expect(migrated[0].resolvedAt).toBeNull();
+
+    savePersistedAlerts(migrated, mockStorage);
+    const rawV3 = JSON.parse(mockStorage.getItem(ALERT_STORAGE_KEY));
+    expect(rawV3.schemaVersion).toBe(STORAGE_SCHEMA_VERSION);
+    expect(rawV3.alerts.length).toBe(1);
   });
 
   it('should return deep-cloned snapshots so React state is never mutated in place', () => {

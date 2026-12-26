@@ -10,15 +10,27 @@ app = FastAPI(
     version="2.0.0"
 )
 
-# Configure CORS for local development
+# Configure CORS via environment variables for cloud deployments (Vercel + Render/Cloud Run)
+DEFAULT_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+
+def _get_allowed_origins() -> list[str]:
+    env_origins = os.getenv("CORS_ORIGINS") or os.getenv("ALLOWED_ORIGINS") or ""
+    origins = [origin.strip().rstrip("/") for origin in env_origins.split(",") if origin.strip()]
+    frontend_url = (os.getenv("FRONTEND_URL") or "").strip().rstrip("/")
+    if frontend_url:
+        origins.append(frontend_url)
+    return list(dict.fromkeys(origins)) if origins else DEFAULT_ORIGINS
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=_get_allowed_origins(),
     allow_credentials=True,
     allow_methods=["GET", "OPTIONS"],
     allow_headers=["*"],

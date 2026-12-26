@@ -1,8 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { X, ArrowRightCircle, MinusCircle, ShieldOff, Users, Sliders } from 'lucide-react';
+import {
+  X,
+  Plus,
+  Minus,
+  ShieldOff,
+  ArrowRight,
+  LogOut,
+  Zap,
+  Sliders
+} from 'lucide-react';
 import {
   MAX_LANES_PER_GATE,
+  RELIEF_TURNSTILE_LANES,
   THROUGHPUT_PER_LANE,
+  getDensityBand,
   getGateThroughput,
   getGateWaitTime,
   getZoneDensity
@@ -14,6 +25,7 @@ export default function OperatorDrawer({
   tickCount = 0,
   lastActionAt = null,
   onUpdateGate,
+  onOpenReliefTurnstiles,
   onDivertFlow,
   onTriggerEgress,
   onClose
@@ -31,185 +43,221 @@ export default function OperatorDrawer({
     }
   }, [isGate, selectedItem?.id, zones, targetZoneId]);
 
-  if (!selectedItem || !selectedItem.id) return null;
+  if (!selectedItem || !selectedItem.id) {
+    return (
+      <div className="panel">
+        <div className="panel-header">
+          <div className="panel-title-group">
+            <Sliders size={13} color="#94A3B8" />
+            <span className="panel-title">Zone / Gate Drill-Down</span>
+          </div>
+          <span className="panel-subtitle">No Selection</span>
+        </div>
+        <div className="panel-body">
+          <div className="empty-state" style={{ padding: '18px 8px' }}>
+            <span style={{ fontSize: 11, color: '#94A3B8' }}>
+              Select any stadium bowl sector or perimeter gate on the map to inspect real-time metrics and deploy mitigation controls.
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const throughput = isGate ? getGateThroughput(selectedItem) : 0;
   const waitTime = isGate ? getGateWaitTime(selectedItem) : 0;
-  const waitLabel = !Number.isFinite(waitTime) ? 'Blocked' : `${Math.round(waitTime)}m`;
-  const density = isGate ? null : getZoneDensity(selectedItem);
+  const waitLabel = !Number.isFinite(waitTime) ? 'BLOCKED' : `${Math.round(waitTime)} min`;
+  const density = isGate ? 0 : getZoneDensity(selectedItem);
+  const band = isGate ? null : getDensityBand(density);
   const occupancyPct = !isGate && selectedItem.capacity > 0
     ? Math.round((selectedItem.pax / selectedItem.capacity) * 100)
     : 0;
+  const netFlow = !isGate ? (Number(selectedItem.netFlow) || 0) : 0;
 
   return (
-    <div className="fixed inset-y-0 right-0 w-80 bg-[#0F172A] border-l border-white/10 shadow-2xl z-50 p-6 flex flex-col gap-6 animate-in slide-in-from-right duration-300 overflow-y-auto custom-scrollbar">
-      <div className="flex justify-between items-center">
-        <div className="flex flex-col">
-          <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">
-            {isGate ? 'Gate Control' : 'Zone Control'}
+    <div className="panel">
+      <div className="panel-header">
+        <div className="panel-title-group">
+          <Sliders size={13} color="#60A5FA" />
+          <span className="panel-title">{isGate ? 'Gate Control' : 'Zone Control'}</span>
+          <span className="panel-subtitle" style={{ color: '#F8FAFC', fontWeight: 600 }}>
+            {selectedItem.name}
           </span>
-          <h2 className="text-lg font-bold text-slate-100">{selectedItem.name}</h2>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close operator drawer"
-          className="p-2 hover:bg-white/5 rounded-lg text-slate-500 hover:text-white"
-        >
-          <X size={20} />
-        </button>
-      </div>
-
-      <div className="bg-slate-800/50 rounded-xl p-4 border border-white/5">
-        <div className="grid grid-cols-2 gap-4">
-          <div className="flex flex-col">
-            <span className="text-[10px] text-slate-500 uppercase">Current Load</span>
-            <span className="text-lg font-bold text-slate-200">
-              {isGate ? selectedItem.queue.toLocaleString() : selectedItem.pax.toLocaleString()}
-            </span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[10px] text-slate-500 uppercase">{isGate ? 'Est. Wait' : 'Density'}</span>
-            <span className="text-lg font-bold text-slate-200">
-              {isGate ? waitLabel : (
-                <>
-                  {density.toFixed(2)} <small className="text-[8px]">pax/m²</small>
-                </>
-              )}
-            </span>
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           {isGate ? (
-            <>
-              <div className="flex flex-col">
-                <span className="text-[10px] text-slate-500 uppercase">Lanes / Status</span>
-                <span className="text-xs font-bold text-slate-200">
-                  {selectedItem.lanes} &bull; {selectedItem.status}
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[10px] text-slate-500 uppercase">Throughput</span>
-                <span className="text-xs font-bold text-emerald-400">
-                  {throughput} pax/min
-                </span>
-              </div>
-            </>
+            <span className={`kpi-badge ${selectedItem.status === 'Open' && selectedItem.lanes > 0 ? 'safe' : 'critical'}`}>
+              {selectedItem.status}
+            </span>
           ) : (
-            <>
-              <div className="flex flex-col">
-                <span className="text-[10px] text-slate-500 uppercase">Capacity</span>
-                <span className="text-xs font-bold text-slate-200">
-                  {selectedItem.capacity.toLocaleString()} pax
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[10px] text-slate-500 uppercase">Occupancy</span>
-                <span className="text-xs font-bold text-indigo-400">
-                  {occupancyPct}%
-                </span>
-              </div>
-            </>
+            <span className={`kpi-badge ${band.key}`}>{`${band.shortLabel} · ${band.fruin}`}</span>
           )}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close operator drawer"
+            className="icon-btn"
+            style={{ width: 24, height: 24 }}
+          >
+            <X size={13} />
+          </button>
         </div>
       </div>
 
-      <div className="flex flex-col gap-4">
-        <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
-          <Sliders size={14} /> Tactical Interventions
-        </h3>
-
+      <div className="panel-body">
         {isGate ? (
-          <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              disabled={selectedItem.lanes >= MAX_LANES_PER_GATE}
-              onClick={() => onUpdateGate(selectedItem.id, { lanes: selectedItem.lanes + 1 })}
-              className="flex items-center justify-between p-4 bg-slate-800 hover:bg-slate-700 rounded-xl border border-white/5 text-sm transition-all"
-            >
-              <div className="flex flex-col items-start">
-                <span className="font-bold">Open Auxiliary Lane</span>
-                <span className="text-[10px] text-slate-500">
-                  Increase throughput (+{THROUGHPUT_PER_LANE} pax/min)
+          <>
+            <div className="inspector-grid">
+              <div className="inspector-metric">
+                <span className="inspector-metric-label">Queue Length (L)</span>
+                <span className="inspector-metric-value">{selectedItem.queue.toLocaleString()}</span>
+                <span className="inspector-metric-sub">{`Arrival: ${selectedItem.arrivalRate || 0} pax/min`}</span>
+              </div>
+              <div className="inspector-metric">
+                <span className="inspector-metric-label">Est. Wait (W)</span>
+                <span className="inspector-metric-value" style={{ color: !Number.isFinite(waitTime) || waitTime > 15 ? '#FCA5A5' : '#F8FAFC' }}>
+                  {waitLabel}
                 </span>
+                <span className="inspector-metric-sub">{`Throughput: ${throughput} pax/min`}</span>
               </div>
-              <ArrowRightCircle size={18} className="text-emerald-500" />
-            </button>
-            <button
-              type="button"
-              disabled={selectedItem.lanes <= 0}
-              onClick={() => onUpdateGate(selectedItem.id, { lanes: selectedItem.lanes - 1 })}
-              className="flex items-center justify-between p-4 bg-slate-800 hover:bg-slate-700 rounded-xl border border-white/5 text-sm transition-all"
-            >
-              <div className="flex flex-col items-start">
-                <span className="font-bold">Close Turnstile Lane</span>
-                <span className="text-[10px] text-slate-500">
-                  Reduce throughput (-{THROUGHPUT_PER_LANE} pax/min)
-                </span>
+              <div className="inspector-metric">
+                <span className="inspector-metric-label">Active Lanes</span>
+                <span className="inspector-metric-value">{`${selectedItem.lanes} / ${MAX_LANES_PER_GATE}`}</span>
+                <span className="inspector-metric-sub">{`${THROUGHPUT_PER_LANE} pax/min per lane`}</span>
               </div>
-              <MinusCircle size={18} className="text-amber-500" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onUpdateGate(selectedItem.id, { status: selectedItem.status === 'Open' ? 'Closed' : 'Open' })}
-              className={`flex items-center justify-between p-4 ${selectedItem.status === 'Open' ? 'bg-red-500/10 hover:bg-red-500/20' : 'bg-emerald-500/10 hover:bg-emerald-500/20'} rounded-xl border border-white/5 text-sm transition-all`}
-            >
-              <div className="flex flex-col items-start">
-                <span className="font-bold">{selectedItem.status === 'Open' ? 'Emergency Close' : 'Reopen Gate'}</span>
-                <span className="text-[10px] text-slate-500">Immediate state override</span>
+              <div className="inspector-metric">
+                <span className="inspector-metric-label">Last Tick Served</span>
+                <span className="inspector-metric-value">{selectedItem.servedLastTick || 0}</span>
+                <span className="inspector-metric-sub">{`Relief added: +${selectedItem.reliefLanesAdded || 0}L`}</span>
               </div>
-              <ShieldOff size={18} className={selectedItem.status === 'Open' ? 'text-red-500' : 'text-emerald-500'} />
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-2">
-              <label htmlFor="divert-target" className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                Diversion Target Zone
-              </label>
-              <select
-                id="divert-target"
-                value={targetZoneId}
-                onChange={(e) => setTargetZoneId(e.target.value)}
-                className="bg-slate-800 text-slate-200 border border-white/10 rounded-lg p-2 text-xs outline-none cursor-pointer"
-              >
-                {adjacentZones.map(z => (
-                  <option key={z.id} value={z.id}>{z.name}</option>
-                ))}
-              </select>
+            </div>
+
+            <div className="action-stack">
               <button
                 type="button"
-                disabled={selectedItem.pax <= 0 || !targetZoneId}
-                onClick={() => onDivertFlow?.(selectedItem.id, targetZoneId)}
-                className="flex items-center justify-between p-4 bg-slate-800 hover:bg-slate-700 rounded-xl border border-white/5 text-sm transition-all"
+                disabled={selectedItem.lanes >= MAX_LANES_PER_GATE && selectedItem.status === 'Open'}
+                onClick={() => onOpenReliefTurnstiles?.(selectedItem.id, RELIEF_TURNSTILE_LANES)}
+                className="ops-btn blue"
               >
-                <div className="flex flex-col items-start">
-                  <span className="font-bold">Redirect Flow (25%)</span>
-                  <span className="text-[10px] text-slate-500">Route spectators to selected zone</span>
-                </div>
-                <ArrowRightCircle size={18} className="text-indigo-500" />
+                <Zap size={13} />
+                {`Open Relief Turnstiles (+${RELIEF_TURNSTILE_LANES} Lanes)`}
+              </button>
+              <div className="action-row">
+                <button
+                  type="button"
+                  disabled={selectedItem.lanes >= MAX_LANES_PER_GATE}
+                  onClick={() => onUpdateGate(selectedItem.id, { lanes: selectedItem.lanes + 1 })}
+                  className="ops-btn green"
+                >
+                  <Plus size={13} />
+                  Open Auxiliary Lane
+                </button>
+                <button
+                  type="button"
+                  disabled={selectedItem.lanes <= 0}
+                  onClick={() => onUpdateGate(selectedItem.id, { lanes: selectedItem.lanes - 1 })}
+                  className="ops-btn amber"
+                >
+                  <Minus size={13} />
+                  Close Turnstile Lane
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdateGate(selectedItem.id, {
+                    status: selectedItem.status === 'Open' ? 'Closed' : 'Open'
+                  })
+                }
+                className={`ops-btn ${selectedItem.status === 'Open' ? 'red' : 'green'}`}
+              >
+                <ShieldOff size={13} />
+                {selectedItem.status === 'Open' ? 'Emergency Close' : 'Reopen Gate'}
               </button>
             </div>
-            <button
-              type="button"
-              disabled={selectedItem.pax <= 0}
-              onClick={() => onTriggerEgress?.(selectedItem.id)}
-              className="flex items-center justify-between p-4 bg-red-500/10 hover:bg-red-500/20 rounded-xl border border-white/5 text-sm transition-all"
-            >
-              <div className="flex flex-col items-start">
-                <span className="font-bold text-red-500">Trigger Local Egress</span>
-                <span className="text-[10px] text-slate-500">Evacuate 50% via emergency exits</span>
-              </div>
-              <Users size={18} className="text-red-500" />
-            </button>
-          </div>
-        )}
-      </div>
 
-      <div className="mt-auto pt-6 border-t border-white/5">
-        <div className="text-[10px] text-slate-500 font-mono">
-          OPERATOR ID: VF-9942 <br />
-          SIM TICK: #{tickCount} <br />
-          LAST ACTION: {lastActionAt || 'NONE'}
-        </div>
+            <div className="formula-note">
+              {`Little's Law: W = ${selectedItem.queue} / ${throughput || 0} = ${Number.isFinite(waitTime) ? waitTime.toFixed(1) + ' min' : 'BLOCKED'}  ·  Tick #${tickCount}`}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="inspector-grid">
+              <div className="inspector-metric">
+                <span className="inspector-metric-label">Density</span>
+                <span className="inspector-metric-value" style={{ color: density > 3.5 ? '#FCA5A5' : '#F8FAFC' }}>
+                  {`${density.toFixed(2)}`}
+                </span>
+                <span className="inspector-metric-sub">{`pax/m² · ${selectedItem.area.toLocaleString()} m²`}</span>
+              </div>
+              <div className="inspector-metric">
+                <span className="inspector-metric-label">Occupancy</span>
+                <span className="inspector-metric-value">{`${occupancyPct}%`}</span>
+                <span className="inspector-metric-sub">{`${selectedItem.pax.toLocaleString()} / ${selectedItem.capacity.toLocaleString()}`}</span>
+              </div>
+              <div className="inspector-metric">
+                <span className="inspector-metric-label">Inflow / Outflow</span>
+                <span className="inspector-metric-value" style={{ fontSize: 13 }}>
+                  {`+${selectedItem.inflow || 0} / -${selectedItem.outflow || 0}`}
+                </span>
+                <span className="inspector-metric-sub">pax/min</span>
+              </div>
+              <div className="inspector-metric">
+                <span className="inspector-metric-label">Net Flow</span>
+                <span
+                  className="inspector-metric-value"
+                  style={{ color: netFlow > 0 ? '#FCD34D' : netFlow < 0 ? '#86EFAC' : '#94A3B8' }}
+                >
+                  {`${netFlow > 0 ? '+' : ''}${netFlow}`}
+                </span>
+                <span className="inspector-metric-sub">pax/min delta</span>
+              </div>
+            </div>
+
+            <div className="action-stack">
+              <div>
+                <label htmlFor="divert-target" className="field-label">
+                  Diversion Target Zone
+                </label>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <select
+                    id="divert-target"
+                    value={targetZoneId}
+                    onChange={(e) => setTargetZoneId(e.target.value)}
+                    className="ops-select"
+                  >
+                    {adjacentZones.map(z => (
+                      <option key={z.id} value={z.id}>{z.name}</option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={selectedItem.pax <= 0 || !targetZoneId}
+                    onClick={() => onDivertFlow?.(selectedItem.id, targetZoneId)}
+                    className="ops-btn blue"
+                    style={{ flexShrink: 0 }}
+                  >
+                    <ArrowRight size={13} />
+                    Redirect Flow (25%)
+                  </button>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={selectedItem.pax <= 0}
+                onClick={() => onTriggerEgress?.(selectedItem.id)}
+                className="ops-btn red"
+              >
+                <LogOut size={13} />
+                Trigger Local Egress (50%)
+              </button>
+            </div>
+
+            <div className="formula-note">
+              {`D = ${selectedItem.pax} / ${selectedItem.area} m² = ${density.toFixed(2)} pax/m²  ·  Tick #${tickCount}${lastActionAt ? `  ·  Action ${lastActionAt}` : ''}`}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
