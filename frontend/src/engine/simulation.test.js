@@ -1,290 +1,292 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import {
   CrowdSimulation,
   SCENARIOS,
-  INITIAL_STATE,
-  MAX_LANES_PER_GATE,
+  MAX_JAM_DENSITY,
   THROUGHPUT_PER_LANE,
   ALERT_STORAGE_KEY,
-  LEGACY_ALERT_STORAGE_KEY,
-  STORAGE_SCHEMA_VERSION,
-  buildScenarioPreset,
-  getDensityBand,
-  getGateThroughput,
-  getGateWaitTime,
+  buildEventSimulationState,
+  diagnoseSystemCause,
+  getGlobalMassBalance,
   getZoneDensity,
-  getAverageWaitTime,
-  getMaxGateWaitTime,
-  getBlockedGateCount,
-  getPeakDensityZone,
+  getGateApronDensity,
+  getGateThroughput,
   loadPersistedAlerts,
-  savePersistedAlerts
+  roundTo50,
 } from './simulation';
+import { predictCrowdPhysics } from './crowd_model_runner';
+import { assessPreMatchRisk } from './prematch_risk';
+import crowdModelBundle from './crowd_physics_model.json';
+import catalogData from '../data/india_stadiums_catalog.json';
+import eventsData from '../data/india_stadium_events.json';
 
-describe('CrowdSimulation Engine', () => {
-  let sim;
+describe('VenueFlow Hard Physics, Parity & Audit Regression Suite', () => {
+  it('NEVER exceeds 5.5 people/m² physical jam density across 60 minutes (240 ticks) of extreme surge', () => {
+    const chinn = catalogData.stadiums.find(s => s.stadium_id === 'in-ka-chinnaswamy');
+    const stamp = eventsData.events.find(e => e.event_id === 'ev-chinn-2025-06-04');
+    const sim = new CrowdSimulation(buildEventSimulationState({
+      stadium: chinn,
+      eventRecord: stamp,
+      ticketsSold: 40000,
+      unticketedOuterEstimate: 200000,
+      gatesOpen: 5,
+      gatesTotal: 21,
+      operationalMode: 'historical_replay',
+    }));
 
-  beforeEach(() => {
-    sim = new CrowdSimulation(INITIAL_STATE, {
-      nowFn: () => '2026-12-26T15:00:00.000Z'
-    });
-  });
-
-  it('should initialize with the default state and synced gate throughput', () => {
-    const state = sim.getState();
-    expect(state.scenario).toBe(SCENARIOS.NORMAL_INGRESS);
-    expect(state.totalAttendance).toBe(0);
-    expect(state.gates.length).toBe(5);
-    expect(state.gates.every(g => g.throughput === g.lanes * THROUGHPUT_PER_LANE)).toBe(true);
-    expect(Array.isArray(state.history)).toBe(true);
-  });
-
-  it('should be 100% deterministic across identical runs', () => {
-    const simA = new CrowdSimulation(INITIAL_STATE, { nowFn: () => '2026-12-26T15:00:00.000Z' });
-    const simB = new CrowdSimulation(INITIAL_STATE, { nowFn: () => '2026-12-26T15:00:00.000Z' });
-
-    for (let i = 0; i < 15; i++) {
-      simA.tick();
-      simB.tick();
+    for (let t = 0; t < 240; t++) {
+      const s = sim.tick();
+      for (const z of s.zones) {
+        expect(getZoneDensity(z)).toBeLessThanOrEqual(MAX_JAM_DENSITY + 0.001);
+      }
+      for (const zx of s.zoneEx) {
+        expect(getZoneDensity(zx)).toBeLessThanOrEqual(MAX_JAM_DENSITY + 0.001);
+      }
+      for (const g of s.gates) {
+        expect(getGateApronDensity(g)).toBeLessThanOrEqual(MAX_JAM_DENSITY + 0.001);
+      }
     }
-
-    expect(simA.getSnapshot()).toEqual(simB.getSnapshot());
   });
 
-  it('should process arrivals in NORMAL_INGRESS scenario and conserve flow', () => {
-    sim.tick();
-    const state = sim.getState();
-    expect(state.gates[0].queue).toBe(1);
-    expect(state.totalAttendance).toBe(75);
-    const totalZonePax = state.zones.reduce((sum, z) => sum + z.pax, 0);
-    expect(totalZonePax).toBe(state.totalAttendance);
-    expect(state.zones.find(z => z.id === 'north-concourse').pax).toBe(27);
-    expect(state.zones.find(z => z.id === 'east-concourse').pax).toBe(14);
-    expect(state.zones.find(z => z.id === 'south-concourse').pax).toBe(14);
-    expect(state.zones.find(z => z.id === 'west-concourse').pax).toBe(14);
-    expect(state.zones.find(z => z.id === 'upper-deck').pax).toBe(6);
-    expect(state.zones.find(z => z.id === 'north-concourse').inflow).toBe(30);
-    expect(state.zones.find(z => z.id === 'north-concourse').outflow).toBe(3);
-    expect(state.zones.find(z => z.id === 'north-concourse').netFlow).toBe(27);
-  });
+  it('maintains EXACT global mass conservation (0 lost/created people) across ingress, PA reroute, halftime, egress & evacuation', () => {
+    const modi = catalogData.stadiums.find(s => s.stadium_id === 'in-gj-narendra-modi');
+    const sim = new CrowdSimulation(buildEventSimulationState({
+      stadium: modi,
+      ticketsSold: 95000,
+      unticketedOuterEstimate: 15000,
+      gatesOpen: 10,
+      gatesTotal: 12,
+    }));
+    const initialTotal = getGlobalMassBalance(sim.getState()).totalDispatched;
+    sim.toggleTactic('perimeter_cordon_reroute');
 
-  it('should handle PRE_MATCH_SURGE correctly', () => {
-    sim.setScenario(SCENARIOS.PRE_MATCH_SURGE);
-    sim.tick();
-    const state = sim.getState();
-    expect(state.gates[0].queue).toBe(31);
-    expect(state.totalAttendance).toBe(15 * 5);
-  });
+    for (let i = 0; i < 40; i++) sim.tick();
+    let mb = getGlobalMassBalance(sim.getState());
+    expect(mb.conserved).toBe(true);
+    expect(mb.accounted).toBe(initialTotal);
 
-  it('should enforce exact headcount conservation across all scenario presets', () => {
-    Object.values(SCENARIOS).forEach(scenario => {
-      const preset = buildScenarioPreset(scenario);
-      const sumZones = preset.zones.reduce((sum, z) => sum + z.pax, 0);
-      expect(sumZones).toBe(preset.totalAttendance);
-      expect(preset.totalAttendance).toBeGreaterThan(0);
-      expect(preset.history.length).toBeGreaterThanOrEqual(5);
-    });
-
-    const surge = buildScenarioPreset(SCENARIOS.PRE_MATCH_SURGE);
-    const peak = getPeakDensityZone(surge.zones);
-    expect(peak.density).toBeGreaterThan(3.5);
-    expect(getDensityBand(peak.density).key).toBe('critical');
-  });
-
-  it('should map Fruin density bands accurately across thresholds', () => {
-    expect(getDensityBand(0.5).key).toBe('safe');
-    expect(getDensityBand(1.99).key).toBe('safe');
-    expect(getDensityBand(2.0).key).toBe('elevated');
-    expect(getDensityBand(2.99).key).toBe('elevated');
-    expect(getDensityBand(3.0).key).toBe('surge');
-    expect(getDensityBand(3.5).key).toBe('surge');
-    expect(getDensityBand(3.51).key).toBe('critical');
-  });
-
-  it('should conserve exact integer headcount on odd splits during HALFTIME_RUSH', () => {
-    const state = sim.getState();
-    state.zones.find(z => z.id === 'lower-bowl').pax = 2020;
-    state.zones.find(z => z.id === 'upper-deck').pax = 0;
-    state.totalAttendance = 2020;
-
-    sim.setScenario(SCENARIOS.HALFTIME_RUSH);
-    sim.tick();
-
-    const after = sim.getState();
-    const totalInZones = after.zones.reduce((sum, z) => sum + z.pax, 0);
-    expect(totalInZones).toBe(after.totalAttendance);
-  });
-
-  it('should evacuate bowl and concourses completely during EMERGENCY_EVACUATION', () => {
-    const state = sim.getState();
-    state.zones.find(z => z.id === 'north-concourse').pax = 1000;
-    state.zones.find(z => z.id === 'lower-bowl').pax = 201;
-    state.gates[0].queue = 50;
-    state.totalAttendance = 1201;
+    sim.setScenario(SCENARIOS.POST_MATCH_EGRESS);
+    for (let i = 0; i < 40; i++) sim.tick();
+    mb = getGlobalMassBalance(sim.getState());
+    expect(mb.conserved).toBe(true);
+    expect(mb.accounted).toBe(initialTotal);
 
     sim.setScenario(SCENARIOS.EMERGENCY_EVACUATION);
-    sim.tick();
-
-    const after = sim.getState();
-    const totalInZones = after.zones.reduce((sum, z) => sum + z.pax, 0);
-    expect(totalInZones).toBe(after.totalAttendance);
-    expect(after.gates[0].queue).toBe(50);
-    expect(after.totalAttendance).toBeLessThan(1201);
-
-    for (let i = 0; i < 60; i++) {
-      sim.tick();
-    }
-    const finalState = sim.getState();
-    expect(finalState.totalAttendance).toBe(0);
-    expect(finalState.zones.every(z => z.pax === 0)).toBe(true);
+    for (let i = 0; i < 40; i++) sim.tick();
+    mb = getGlobalMassBalance(sim.getState());
+    expect(mb.conserved).toBe(true);
+    expect(mb.accounted).toBe(initialTotal);
   });
 
-  it('should trigger density alerts and deduplicate across ticks', () => {
-    const state = sim.getState();
-    state.zones[0].pax = 5500; // area 1500 -> 3.67 pax/m2
-    sim.checkThresholds();
-    expect(sim.getState().alerts.length).toBe(1);
-    expect(sim.getState().alerts[0].severity).toBe('danger');
-    expect(sim.getState().alerts[0].message).toContain('CRITICAL DENSITY');
-
-    state.zones[0].pax = 6000; // 4.00 pax/m2
-    sim.checkThresholds();
-    expect(sim.getState().alerts.length).toBe(1);
-    expect(sim.getState().alerts[0].message).toContain('4.00 pax/m²');
-  });
-
-  it('should trigger wait-time alert when queue exceeds 15 min or gate is closed with queue', () => {
-    sim.updateGate('gate-a', { queue: 240 }); // 240 / 15 = 16.0 min
-    expect(sim.getState().alerts.some(a => a.message.includes('LONG QUEUE') && a.message.includes('16.0m'))).toBe(true);
-
-    sim.updateGate('gate-b', { status: 'Closed', queue: 10 });
-    expect(getGateWaitTime(sim.getState().gates.find(g => g.id === 'gate-b'))).toBe(Infinity);
-    expect(getBlockedGateCount(sim.getState().gates)).toBe(1);
-    expect(getMaxGateWaitTime(sim.getState().gates).hasBlocked).toBe(true);
-    expect(sim.getState().alerts.some(a => a.message.includes('Gate B') && a.message.includes('BLOCKED/CLOSED'))).toBe(true);
-  });
-
-  it('should reduce wait time deterministically when relief turnstiles are opened', () => {
-    sim.updateGate('gate-a', { lanes: 5, queue: 285 }); // 285 / 15 = 19 min
-    const beforeWait = getGateWaitTime(sim.getState().gates.find(g => g.id === 'gate-a'));
-    expect(beforeWait).toBe(19);
-
-    const added = sim.openReliefTurnstiles('gate-a', 2);
-    expect(added).toBe(2);
-    const gateAfter = sim.getState().gates.find(g => g.id === 'gate-a');
-    expect(gateAfter.lanes).toBe(7);
-    expect(gateAfter.throughput).toBe(21);
-    expect(gateAfter.reliefLanesAdded).toBe(2);
-    expect(getGateWaitTime(gateAfter)).toBeCloseTo(285 / 21, 5);
-  });
-
-  it('should safely handle 0 area, 0 capacity, 0 lanes, and negative values', () => {
-    const edgeSim = new CrowdSimulation({
-      ...INITIAL_STATE,
-      totalAttendance: -50,
-      gates: [{ id: 'gate-a', name: 'Gate A', queue: -10, capacity: 0, throughput: 0, status: 'Open', lanes: 0 }],
-      zones: [{ id: 'north-concourse', name: 'North Concourse', pax: -100, capacity: 0, area: 0 }]
+  it('enforces exact Tab 1 <-> Tab 2 gate/lane/tier/scannedTotal/throughput parity (zero 2.6x/4.7x mismatch)', () => {
+    const chinn = catalogData.stadiums.find(s => s.stadium_id === 'in-ka-chinnaswamy');
+    const gateStates = [
+      { id: 'gate-a', name: 'Gate 4/5', lanes: 6, status: 'Open', tier: 'General', scannedTotal: 5000 },
+      { id: 'gate-b', name: 'Gate 7/8', lanes: 5, status: 'Closed', tier: 'General', scannedTotal: 0 }, // Specifically lock Gate 2!
+      { id: 'gate-c', name: 'Gate 9/10', lanes: 9, status: 'Open', tier: 'General Overflow', scannedTotal: 4200 },
+      { id: 'gate-d', name: 'Gate 14/15', lanes: 4, status: 'Open', tier: 'VIP / Pavilion', scannedTotal: 1800 },
+      { id: 'gate-e', name: 'Gate 16/17', lanes: 3, status: 'Open', tier: 'General', scannedTotal: 1000 },
+    ];
+    const directRate = gateStates.reduce((s, g) => s + (g.status === 'Open' ? g.lanes * THROUGHPUT_PER_LANE : 0), 0); // (6+9+4+3)*11 = 242
+    const risk = assessPreMatchRisk({
+      stadium: chinn,
+      ticketsSold: 30000,
+      unticketedOuterEstimate: 0,
+      gateStates,
     });
+    expect(risk.turnstileRatePerMin).toBe(directRate);
+    expect(risk.gatesOpen).toBe(4);
+    expect(risk.openLanesTotal).toBe(22);
 
-    const state = edgeSim.getState();
-    expect(state.totalAttendance).toBe(0);
-    expect(state.gates[0].queue).toBe(0);
-    expect(state.gates[0].throughput).toBe(0);
-    expect(state.zones[0].pax).toBe(0);
-    expect(getZoneDensity(state.zones[0])).toBe(0);
-    expect(getGateThroughput(state.gates[0])).toBe(0);
-    expect(getGateWaitTime(state.gates[0])).toBe(0);
-    expect(getAverageWaitTime([])).toBe(0);
-    expect(Number.isFinite(getAverageWaitTime(state.gates))).toBe(true);
-
-    edgeSim.tick();
-    expect(Number.isNaN(edgeSim.getState().totalAttendance)).toBe(false);
-    expect(edgeSim.getState().zones[0].pax).toBe(0);
+    const simState = buildEventSimulationState({
+      stadium: chinn,
+      ticketsSold: 30000,
+      unticketedOuterEstimate: 0,
+      gateStates,
+      outerEstimates: [
+        { id: 'zone-ex-metro', estimate: 600 },
+        { id: 'zone-ex-bus', estimate: 250 },
+        { id: 'zone-ex-parking', estimate: 150 },
+      ],
+    });
+    const simRate = simState.gates.reduce((s, g) => s + getGateThroughput(g), 0);
+    expect(simRate).toBe(directRate);
+    expect(simState.gates[1].status).toBe('Closed');
+    expect(simState.gates[2].lanes).toBe(9);
+    expect(simState.gates[2].tierAccess).toBe('General Overflow');
+    expect(simState.totalAttendance).toBe(12000); // exact sum of scannedTotal!
   });
 
-  it('should support operator lane updates, flow diversion, and local egress', () => {
-    sim.updateGate('gate-a', { lanes: 10 });
-    expect(sim.getState().gates.find(g => g.id === 'gate-a').lanes).toBe(10);
-    expect(sim.getState().gates.find(g => g.id === 'gate-a').throughput).toBe(10 * THROUGHPUT_PER_LANE);
-
-    sim.updateGate('gate-a', { lanes: 999 });
-    expect(sim.getState().gates.find(g => g.id === 'gate-a').lanes).toBe(MAX_LANES_PER_GATE);
-    sim.updateGate('gate-a', { lanes: -5 });
-    expect(sim.getState().gates.find(g => g.id === 'gate-a').lanes).toBe(0);
-
-    expect(sim.setScenario('Fake Scenario')).toBe(false);
-    expect(sim.getState().scenario).toBe(SCENARIOS.NORMAL_INGRESS);
-
-    const state = sim.getState();
-    state.zones.find(z => z.id === 'north-concourse').pax = 1000;
-    state.totalAttendance = 1000;
-    const moved = sim.divertFlow('north-concourse', 'east-concourse');
-    expect(moved).toBe(250);
-    expect(sim.getState().zones.find(z => z.id === 'north-concourse').pax).toBe(750);
-    expect(sim.getState().zones.find(z => z.id === 'east-concourse').pax).toBe(250);
-
-    const evacuated = sim.triggerLocalEgress('north-concourse', 0.5);
-    expect(evacuated).toBe(375);
-    expect(sim.getState().zones.find(z => z.id === 'north-concourse').pax).toBe(375);
-    expect(sim.getState().totalAttendance).toBe(625);
+  it('reports 0 people/min BLOCKED and Critical risk when ALL gates or lanes are closed', () => {
+    const uppal = catalogData.stadiums.find(s => s.stadium_id === 'in-ts-uppal-rgics');
+    const allClosed = assessPreMatchRisk({
+      stadium: uppal,
+      ticketsSold: 35000,
+      gatesOpen: 0,
+      gatesTotal: 5,
+      lanesPerGate: 0,
+    });
+    expect(allClosed.blocked).toBe(true);
+    expect(allClosed.gatesOpen).toBe(0);
+    expect(allClosed.openLanesTotal).toBe(0);
+    expect(allClosed.turnstileRatePerMin).toBe(0);
+    expect(allClosed.riskScore).toBe(100);
+    expect(allClosed.riskTier.key).toBe('critical');
+    expect(allClosed.riskTier.color).toBe('#B91C1C');
   });
 
-  it('should manage alert lifecycle with resolution audit notes and preserve history on reset', () => {
-    sim.getState().zones[0].pax = 6000;
-    sim.checkThresholds();
-    const alertId = sim.getState().alerts[0].id;
-
-    expect(sim.acknowledgeAlert(alertId)).toBe(true);
-    expect(sim.getState().alerts[0].acknowledged).toBe(true);
-
-    expect(sim.dispatchSteward(alertId)).toBe(true);
-    expect(sim.getState().alerts[0].dispatched).toBe(true);
-
-    expect(sim.resolveAlert(alertId, 'Opened auxiliary turnstiles at Gate A')).toBe(true);
-    const resolved = sim.getState().alerts[0];
-    expect(resolved.resolved).toBe(true);
-    expect(resolved.resolvedAt).toBe('2026-12-26T15:00:00.000Z');
-    expect(resolved.resolutionNote).toBe('Opened auxiliary turnstiles at Gate A');
-
-    sim.reset(true);
-    expect(sim.getState().tickCount).toBe(0);
-    expect(sim.getState().totalAttendance).toBe(0);
-    expect(sim.getState().alerts.length).toBe(1);
-    expect(sim.getState().alerts[0].resolved).toBe(true);
-
-    sim.clearResolvedAlerts();
-    expect(sim.getState().alerts.length).toBe(0);
-  });
-
-  it('should migrate legacy v2 alert history to versioned v3 localStorage schema', () => {
-    const store = new Map();
-    const mockStorage = {
-      getItem: (k) => store.has(k) ? store.get(k) : null,
-      setItem: (k, v) => store.set(k, v)
+  it('purges legacy v3/v4 localStorage alerts (stale 67.53 people/m² P=1.68 never resurrects)', () => {
+    const store = {
+      venueflow_alert_history_v3: JSON.stringify({
+        schemaVersion: 3,
+        alerts: [{ id: 1, message: 'STANDING LIMIT BREACH: Primary Transit / Road at 67.53 people/m² (P=1.68)', severity: 'danger', resolved: false }],
+      }),
+      venueflow_alert_history_v4: JSON.stringify({
+        schemaVersion: 4,
+        alerts: [{ id: 2, message: 'Old stale v4 migrated alert', severity: 'danger', resolved: false }],
+      }),
     };
-
-    mockStorage.setItem(LEGACY_ALERT_STORAGE_KEY, JSON.stringify([
-      { id: 7, sourceKey: 'density:north-concourse', message: 'Legacy alert', severity: 'danger', timestamp: '2026-12-23T15:00:00.000Z', resolved: false }
-    ]));
-
-    const migrated = loadPersistedAlerts(mockStorage);
-    expect(migrated.length).toBe(1);
-    expect(migrated[0].resolutionNote).toBe('');
-    expect(migrated[0].resolvedAt).toBeNull();
-
-    savePersistedAlerts(migrated, mockStorage);
-    const rawV3 = JSON.parse(mockStorage.getItem(ALERT_STORAGE_KEY));
-    expect(rawV3.schemaVersion).toBe(STORAGE_SCHEMA_VERSION);
-    expect(rawV3.alerts.length).toBe(1);
+    const mockStorage = {
+      getItem: (k) => store[k] ?? null,
+      setItem: (k, v) => { store[k] = v; },
+      removeItem: (k) => { delete store[k]; },
+    };
+    const loaded = loadPersistedAlerts(mockStorage);
+    expect(loaded).toEqual([]);
+    expect(store.venueflow_alert_history_v3).toBeUndefined();
+    expect(store.venueflow_alert_history_v4).toBeUndefined();
+    expect(ALERT_STORAGE_KEY).toBe('venueflow_alert_history_v5');
   });
 
-  it('should return deep-cloned snapshots so React state is never mutated in place', () => {
-    const snap1 = sim.getSnapshot();
-    sim.tick();
-    const snap2 = sim.getSnapshot();
-    expect(snap1.totalAttendance).toBe(0);
-    expect(snap2.totalAttendance).toBe(75);
-    expect(snap1.gates).not.toBe(snap2.gates);
-    expect(snap1.zones).not.toBe(snap2.zones);
+  it('sweeps density smoothly across [0, 5.5] with ZERO hard cliffs at 3.5/m² and monotonic risk', () => {
+    let prev = null;
+    for (let i = 0; i <= 110; i++) {
+      const rho = Number((i * 0.05).toFixed(2));
+      const res = predictCrowdPhysics(crowdModelBundle, {
+        density: rho,
+        density_grad: 0,
+        inflow_accel: 0,
+        counter_flow_idx: 0.25,
+        constriction_ratio: 0.7,
+        lag_speed: prev ? prev.vPred : 1.15,
+        lag_var_v: prev ? prev.varVPred : 0.04,
+        regime_is_bottleneck: 1,
+        regime_is_crossing: 1,
+        regime_is_outdoor: 0,
+      });
+      if (prev) {
+        // No step cliff > 0.12 m/s or > 0.12 efficiency drop in a 0.05 density step!
+        expect(Math.abs(res.vPred - prev.vPred)).toBeLessThanOrEqual(0.12);
+        expect(Math.abs(res.throughputEta - prev.throughputEta)).toBeLessThanOrEqual(0.12);
+        // No significant non-monotonic reversal (allows <=0.03 GBC lag-speed tree step)
+        if (rho >= 2.5) {
+          expect(res.vPred).toBeLessThanOrEqual(prev.vPred + 0.01);
+          expect(res.crushSurgeProb).toBeGreaterThanOrEqual(prev.crushSurgeProb - 0.03);
+        }
+      }
+      prev = res;
+    }
+    expect(prev.vPred).toBeLessThanOrEqual(0.15);
+    expect(prev.crushSurgeProb).toBeGreaterThanOrEqual(0.95);
+  });
+
+  it('scales inner areas linearly across small (5k) to mega (132k) stadiums with exact mass balance', () => {
+    const small = catalogData.stadiums.find(s => s.seating_capacity === 5000);
+    const mega = catalogData.stadiums.find(s => s.stadium_id === 'in-gj-narendra-modi');
+    const stSmall = buildEventSimulationState({ stadium: small, ticketsSold: 5000 });
+    const stMega = buildEventSimulationState({ stadium: mega, ticketsSold: 120000 });
+
+    const smallMaxInner = stSmall.zones.reduce((s, z) => s + z.maxPhysicalPax, 0);
+    const megaMaxInner = stMega.zones.reduce((s, z) => s + z.maxPhysicalPax, 0);
+    // Linear area scaling keeps ratio close to capacity ratio (no 7.3x dilution on 5k grounds!)
+    expect(smallMaxInner).toBeLessThan(15000);
+    expect(megaMaxInner).toBeGreaterThan(smallMaxInner * 15);
+    expect(getGlobalMassBalance(stSmall).conserved).toBe(true);
+    expect(getGlobalMassBalance(stMega).conserved).toBe(true);
+  });
+
+  it('enforces strict ticketed turnstile cap and 2-min steward lag on openReliefTurnstiles()', () => {
+    const chinn = catalogData.stadiums.find(s => s.stadium_id === 'in-ka-chinnaswamy');
+    const stamp = eventsData.events.find(e => e.event_id === 'ev-chinn-2025-06-04');
+    const sim = new CrowdSimulation(buildEventSimulationState({
+      stadium: chinn,
+      eventRecord: stamp,
+      ticketsSold: 40000,
+      unticketedOuterEstimate: 200000,
+      gatesOpen: 21,
+      gatesTotal: 21,
+    }));
+
+    const gA = sim.getState().gates.find(g => g.id === 'gate-a');
+    const startLanes = gA.lanes;
+    sim.openReliefTurnstiles('gate-a', 2); // default lag = 8 ticks (2.0 min)!
+    expect(sim.getState().gates.find(g => g.id === 'gate-a').lanes).toBe(startLanes);
+    for (let i = 0; i < 8; i++) sim.tick();
+    expect(sim.getState().gates.find(g => g.id === 'gate-a').lanes).toBe(Math.min(gA.maxLanes, startLanes + 2));
+
+    for (let i = 0; i < 120; i++) {
+      const s = sim.tick();
+      expect(s.totalAttendance).toBeLessThanOrEqual(chinn.seating_capacity);
+    }
+    expect(diagnoseSystemCause(sim.getState()).headline).toContain('UNTICKETED OUTER PERIMETER SURGE');
+  });
+
+  it('binds honest stadium metadata for non-anchor stadiums (never Uppal fallback)', () => {
+    const eden = catalogData.stadiums.find(s => s.stadium_id === 'in-wb-eden-gardens');
+    const st = buildEventSimulationState({ stadium: eden, ticketsSold: 60000, gatesOpen: 18, gatesTotal: 18 });
+    expect(st.stadiumMeta.name).toBe('Eden Gardens');
+    expect(st.stadiumMeta.isExactOsmTopology).toBe(false);
+    expect(st.stadiumMeta.topologyLabel).toContain('Capacity-Scaled Layout');
+    expect(roundTo50(1432)).toBe(1450);
+  });
+
+  it('starts T+00:00 clean with 0 premature queue alarms and conserves total lanes in vip_manual_qr_bypass', () => {
+    const uppal = catalogData.stadiums.find(s => s.stadium_id === 'in-ts-uppal-rgics');
+    const sim = new CrowdSimulation(buildEventSimulationState({ stadium: uppal, ticketsSold: 38000, gatesOpen: 4, gatesTotal: 5 }));
+    expect(sim.getState().alerts).toHaveLength(0);
+
+    // Ensure Gate D/E have spare lanes to transfer
+    sim.updateGate('gate-d', { lanes: 6, status: 'Open' });
+    sim.updateGate('gate-e', { lanes: 5, status: 'Open' });
+    const lanesBefore = sim.getState().gates.reduce((s, g) => s + g.lanes, 0);
+    sim.triggerAnomaly('qr_breakdown');
+    sim.toggleTactic('vip_manual_qr_bypass');
+    for (let i = 0; i < 10; i++) sim.tick();
+    const lanesAfter = sim.getState().gates.reduce((s, g) => s + g.lanes, 0);
+    expect(lanesAfter).toBe(lanesBefore); // Physically conserved — ZERO phantom lanes created!
+    expect(sim.getState().gates.find(g => g.id === 'gate-a').qrDegraded).toBe(false);
+    expect(sim.getState().gates.find(g => g.id === 'gate-d').lanes).toBeGreaterThanOrEqual(2);
+    expect(sim.getState().gates.find(g => g.id === 'gate-e').lanes).toBeGreaterThanOrEqual(2);
+
+    // Verify divertFlow & triggerLocalEgress conserve exact mass
+    const moved = sim.divertFlow('north-concourse', 'south-concourse');
+    const cleared = sim.triggerLocalEgress('lower-bowl');
+    expect(moved).toBeGreaterThan(0);
+    expect(cleared).toBeGreaterThan(0);
+    expect(getGlobalMassBalance(sim.getState()).conserved).toBe(true);
+  });
+
+  it('keeps Exited === 0 and all spectators seated inside during long Pre-Match Surge ingress, with unified <=20m TTC', async () => {
+    const { computeTimeToCrush } = await import('./regulatory_caps');
+    const { formatBottleneckCountdown } = await import('../utils/risk_labels');
+
+    const uppal = catalogData.stadiums.find(s => s.stadium_id === 'in-ts-uppal-rgics');
+    const sim = new CrowdSimulation(buildEventSimulationState({
+      stadium: uppal,
+      ticketsSold: 36064,
+      scenario: SCENARIOS.PRE_MATCH_SURGE,
+    }));
+    for (let i = 0; i < 600; i++) sim.tick();
+    const s = sim.getState();
+    const mb = getGlobalMassBalance(s);
+    expect(mb.safelyExited).toBe(0);
+    expect(mb.conserved).toBe(true);
+    expect(s.totalAttendance).toBeLessThanOrEqual(36064);
+
+    // Unified <= 20 min TTC cap across engine and plain-English formatter
+    const far = computeTimeToCrush(1.5, 0.04); // 50 min away
+    expect(far.ttcMinutes).toBeNull();
+    expect(formatBottleneckCountdown(49.5).headline).toBe('No Bottleneck Forecast');
+    expect(formatBottleneckCountdown(12.5).headline).toBe('12m 30s');
   });
 });

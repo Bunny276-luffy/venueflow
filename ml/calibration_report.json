@@ -1,0 +1,550 @@
+{
+  "generated_at": "2026-12-27T12:07:26Z",
+  "schema_version": "2.0",
+  "elapsed_sec": 77.6,
+  "disk_root": "F:\\VENUEFLOW_DATA",
+  "audit_remediations": [
+    "Ingested corridor2 (cam1 + cam2) and Rotunde bottleneck1 (stride=1) into training pipeline.",
+    "Replaced raw vector variance with stream-decomposed within-quadrant jostling variance.",
+    "Redefined surge target around physical congestion (rho>=3.5 / speed collapse / jostling pressure).",
+    "Removed overfit N=20 pre-match logistic regression; replaced by deterministic SGSA Green Guide / NDMA calculator.",
+    "Clamped training and inference density strictly to physical max 5.5 people/m\u00b2 with smooth monotonic envelope."
+  ],
+  "split_audit": {
+    "method": "GroupShuffleSplit strictly by experiment_run_id (zero frame leakage)",
+    "train_runs_count": 111,
+    "cal_runs_count": 26,
+    "test_runs_count": 35,
+    "train_windows": 5751,
+    "cal_windows": 1484,
+    "test_windows": 1933,
+    "overlap_train_cal": 0,
+    "overlap_train_test": 0,
+    "overlap_cal_test": 0,
+    "held_out_test_run_ids": [
+      "corridor2_singlefile_cam2::fd1_n34",
+      "corridor2_singlefile_cam2::fd1_n56",
+      "corridor_bidir_asym::boa-300-050-070",
+      "corridor_bidir_asym::boa-300-050-085",
+      "corridor_bidir_asym::boa-300-065-105",
+      "corridor_bidir_asym::boa-300-080-120",
+      "corridor_bidir_free::bo-360-160-160",
+      "corridor_bidir_sym::bot-300-100-100",
+      "corridor_bidir_sym::bot-360-050-050",
+      "corridor_bidir_sym::bot-360-075-075",
+      "corridor_unidir_closed::ug-100-015",
+      "corridor_unidir_closed::ug-100-060",
+      "corridor_unidir_closed::ug-180-085",
+      "corridor_unidir_closed::ug-180-230",
+      "corridor_unidir_open::uo-180-180-095",
+      "corridor_unidir_open::uo-180-180-120",
+      "corridor_unidir_open::uo-180-300-300",
+      "corridor_unidir_open::uo-300-300-080",
+      "croma_2021_bottleneck::4D010_w120_l200_h0",
+      "croma_2021_bottleneck::4D210_w070_l021_h1",
+      "crossing_120::crossing_120_a_02",
+      "crossing_120::crossing_120_a_06",
+      "crossing_120::crossing_120_a_07",
+      "crossing_120::crossing_120_c_07",
+      "crossing_90::crossing_90_a_01",
+      "crossing_90::crossing_90_b_04",
+      "crossing_90::crossing_90_b_06",
+      "crossing_90::crossing_90_c_01",
+      "crossing_90::crossing_90_c_03",
+      "crossing_90::crossing_90_c_06",
+      "crossing_90::crossing_90_c_07",
+      "hermes_bottleneck::ao-500-400",
+      "madras_outdoor::TopView_2A",
+      "rotunde_2005_bottleneck::100_40",
+      "rotunde_2005_bottleneck::110_40"
+    ],
+    "train_run_ids": [
+      "corridor2_singlefile::fd1_n25",
+      "corridor2_singlefile::fd1_n28",
+      "corridor2_singlefile::fd1_n34",
+      "corridor2_singlefile::fd1_n39",
+      "corridor2_singlefile::fd1_n56",
+      "corridor2_singlefile::fd1_n62",
+      "corridor2_singlefile::fd1_n70",
+      "corridor2_singlefile_cam2::fd1_n28",
+      "corridor2_singlefile_cam2::fd1_n39",
+      "corridor2_singlefile_cam2::fd1_n45",
+      "corridor2_singlefile_cam2::fd1_n62",
+      "corridor_bidir_asym::boa-300-055-095",
+      "corridor_bidir_free::bo-360-050-050",
+      "corridor_bidir_free::bo-360-075-075",
+      "corridor_bidir_free::bo-360-090-090",
+      "corridor_bidir_free::bo-360-120-120",
+      "corridor_bidir_sym::bot-300-050-050",
+      "corridor_bidir_sym::bot-300-075-075",
+      "corridor_bidir_sym::bot-300-085-085",
+      "corridor_bidir_sym::bot-360-090-090",
+      "corridor_bidir_sym::bot-360-120-120",
+      "corridor_bidir_sym::bot-360-120-120v2",
+      "corridor_bidir_sym::bot-360-160-160",
+      "corridor_unidir_closed::ug-100-030",
+      "corridor_unidir_closed::ug-100-045",
+      "corridor_unidir_closed::ug-100-075",
+      "corridor_unidir_closed::ug-100-120",
+      "corridor_unidir_closed::ug-140-010",
+      "corridor_unidir_closed::ug-140-020",
+      "corridor_unidir_closed::ug-140-045",
+      "corridor_unidir_closed::ug-140-085",
+      "corridor_unidir_closed::ug-140-110",
+      "corridor_unidir_closed::ug-140-130",
+      "corridor_unidir_closed::ug-180-015",
+      "corridor_unidir_closed::ug-180-030",
+      "corridor_unidir_closed::ug-180-095",
+      "corridor_unidir_closed::ug-180-110",
+      "corridor_unidir_closed::ug-180-140",
+      "corridor_unidir_open::uo-050-180-180",
+      "corridor_unidir_open::uo-060-180-180",
+      "corridor_unidir_open::uo-065-240-240",
+      "corridor_unidir_open::uo-070-180-180",
+      "corridor_unidir_open::uo-080-240-240",
+      "corridor_unidir_open::uo-080-300-300",
+      "corridor_unidir_open::uo-080-300-300v2",
+      "corridor_unidir_open::uo-095-240-240",
+      "corridor_unidir_open::uo-100-180-180",
+      "corridor_unidir_open::uo-120-300-300",
+      "corridor_unidir_open::uo-145-180-180",
+      "corridor_unidir_open::uo-145-240-240",
+      "corridor_unidir_open::uo-180-180-070",
+      "corridor_unidir_open::uo-180-180-180",
+      "corridor_unidir_open::uo-190-240-240",
+      "corridor_unidir_open::uo-240-240-100",
+      "corridor_unidir_open::uo-240-240-160",
+      "corridor_unidir_open::uo-300-300-120",
+      "corridor_unidir_open::uo-300-300-200",
+      "corridor_unidir_open::uo-300-300-300",
+      "croma_2021_bottleneck::4D020_w120_l200_h1",
+      "croma_2021_bottleneck::4D030_w080_l200_h0",
+      "croma_2021_bottleneck::4D040_w080_l200_h1",
+      "croma_2021_bottleneck::4D050_w160_l021_h0",
+      "croma_2021_bottleneck::4D060_w160_l021_h1",
+      "croma_2021_bottleneck::4D070_w120_l021_h0",
+      "croma_2021_bottleneck::4D080_w120_l021_h1",
+      "croma_2021_bottleneck::4D090_w100_l021_h0",
+      "croma_2021_bottleneck::4D100_w100_l021_h1",
+      "croma_2021_bottleneck::4D110_w080_l021_h0",
+      "croma_2021_bottleneck::4D120_w080_l021_h1",
+      "croma_2021_bottleneck::4D130_w080_l021_h2",
+      "croma_2021_bottleneck::4D230_w070_l021_h2_050",
+      "croma_2021_bottleneck::4D240_w070_l021_h2_075",
+      "crossing_120::crossing_120_a_01",
+      "crossing_120::crossing_120_a_04",
+      "crossing_120::crossing_120_a_05",
+      "crossing_120::crossing_120_b_01",
+      "crossing_120::crossing_120_b_02",
+      "crossing_120::crossing_120_c_01",
+      "crossing_120::crossing_120_c_02",
+      "crossing_120::crossing_120_c_03",
+      "crossing_120::crossing_120_c_04",
+      "crossing_120::crossing_120_c_05",
+      "crossing_120::crossing_120_c_06",
+      "crossing_90::crossing_90_a_03",
+      "crossing_90::crossing_90_a_04",
+      "crossing_90::crossing_90_a_05",
+      "crossing_90::crossing_90_a_08",
+      "crossing_90::crossing_90_a_09",
+      "crossing_90::crossing_90_a_10",
+      "crossing_90::crossing_90_b_03",
+      "crossing_90::crossing_90_b_05",
+      "crossing_90::crossing_90_b_07",
+      "crossing_90::crossing_90_c_02",
+      "crossing_90::crossing_90_c_04",
+      "crossing_90::crossing_90_c_08",
+      "hermes_bottleneck::ao-240-400",
+      "hermes_bottleneck::ao-300-400",
+      "hermes_bottleneck::ao-360-400",
+      "hermes_bottleneck::ao-440-400",
+      "madras_outdoor::TopView_1A",
+      "madras_outdoor::TopView_1B",
+      "madras_outdoor::TopView_2B",
+      "madras_outdoor::TopView_2D",
+      "madras_outdoor::TopView_2E",
+      "madras_outdoor::TopView_2F",
+      "rotunde_2005_bottleneck::090_40",
+      "rotunde_2005_bottleneck::090_60",
+      "rotunde_2005_bottleneck::100_20",
+      "rotunde_2005_bottleneck::110_60",
+      "rotunde_2005_bottleneck::120_40",
+      "rotunde_2005_bottleneck::120_60"
+    ],
+    "cal_run_ids": [
+      "corridor2_singlefile::fd1_n45",
+      "corridor2_singlefile_cam2::fd1_n70",
+      "corridor_bidir_sym::bot-300-065-065",
+      "corridor_bidir_sym::bot-360-200-200",
+      "corridor_bidir_sym::bot-360-250-250",
+      "corridor_unidir_closed::ug-100-090",
+      "corridor_unidir_closed::ug-140-065",
+      "corridor_unidir_closed::ug-180-060",
+      "corridor_unidir_closed::ug-180-110v2",
+      "corridor_unidir_open::uo-100-300-300",
+      "corridor_unidir_open::uo-240-240-130",
+      "corridor_unidir_open::uo-240-240-240",
+      "corridor_unidir_open::uo-240-300-300",
+      "corridor_unidir_open::uo-300-300-160",
+      "croma_2021_bottleneck::4D200_w070_l021_h0",
+      "croma_2021_bottleneck::4D220_w070_l021_h2_025",
+      "crossing_120::crossing_120_a_03",
+      "crossing_90::crossing_90_a_02",
+      "crossing_90::crossing_90_a_06",
+      "crossing_90::crossing_90_a_07",
+      "crossing_90::crossing_90_b_02",
+      "crossing_90::crossing_90_c_05",
+      "madras_outdoor::TopView_1C",
+      "madras_outdoor::TopView_2C",
+      "rotunde_2005_bottleneck::100_60",
+      "rotunde_2005_bottleneck::110_20"
+    ]
+  },
+  "total_windows": 9168,
+  "total_runs_ingested": 172,
+  "total_raw_trajectory_rows": 4535345,
+  "total_unique_pedestrians_across_runs": 42059,
+  "regime_summary": {
+    "corridor2_singlefile": {
+      "runs": 8,
+      "windows": 755,
+      "density_mean": 0.649,
+      "density_p95": 1.34,
+      "speed_median_mps": 0.147,
+      "jostling_var_median": 0.0039,
+      "counter_flow_mean": 0.11,
+      "jostle_pressure_p90": 0.005
+    },
+    "corridor2_singlefile_cam2": {
+      "runs": 7,
+      "windows": 577,
+      "density_mean": 0.613,
+      "density_p95": 1.279,
+      "speed_median_mps": 0.152,
+      "jostling_var_median": 0.0041,
+      "counter_flow_mean": 0.123,
+      "jostle_pressure_p90": 0.005
+    },
+    "corridor_bidir_asym": {
+      "runs": 5,
+      "windows": 150,
+      "density_mean": 0.773,
+      "density_p95": 1.51,
+      "speed_median_mps": 1.248,
+      "jostling_var_median": 0.1429,
+      "counter_flow_mean": 0.671,
+      "jostle_pressure_p90": 0.192
+    },
+    "corridor_bidir_free": {
+      "runs": 5,
+      "windows": 160,
+      "density_mean": 1.082,
+      "density_p95": 2.087,
+      "speed_median_mps": 1.219,
+      "jostling_var_median": 0.0765,
+      "counter_flow_mean": 0.809,
+      "jostle_pressure_p90": 0.139
+    },
+    "corridor_bidir_sym": {
+      "runs": 13,
+      "windows": 400,
+      "density_mean": 1.248,
+      "density_p95": 2.971,
+      "speed_median_mps": 1.175,
+      "jostling_var_median": 0.1254,
+      "counter_flow_mean": 0.84,
+      "jostle_pressure_p90": 0.257
+    },
+    "corridor_unidir_closed": {
+      "runs": 23,
+      "windows": 1553,
+      "density_mean": 1.689,
+      "density_p95": 3.426,
+      "speed_median_mps": 0.424,
+      "jostling_var_median": 0.0268,
+      "counter_flow_mean": 0.114,
+      "jostle_pressure_p90": 0.121
+    },
+    "corridor_unidir_open": {
+      "runs": 29,
+      "windows": 1067,
+      "density_mean": 1.773,
+      "density_p95": 3.302,
+      "speed_median_mps": 0.937,
+      "jostling_var_median": 0.0358,
+      "counter_flow_mean": 0.008,
+      "jostle_pressure_p90": 0.161
+    },
+    "croma_2021_bottleneck": {
+      "runs": 18,
+      "windows": 569,
+      "density_mean": 3.784,
+      "density_p95": 5.5,
+      "speed_median_mps": 0.181,
+      "jostling_var_median": 0.0564,
+      "counter_flow_mean": 0.218,
+      "jostle_pressure_p90": 0.371
+    },
+    "crossing_120": {
+      "runs": 16,
+      "windows": 1234,
+      "density_mean": 2.791,
+      "density_p95": 4.538,
+      "speed_median_mps": 0.311,
+      "jostling_var_median": 0.0612,
+      "counter_flow_mean": 0.877,
+      "jostle_pressure_p90": 0.281
+    },
+    "crossing_90": {
+      "runs": 24,
+      "windows": 1891,
+      "density_mean": 2.174,
+      "density_p95": 5.5,
+      "speed_median_mps": 0.548,
+      "jostling_var_median": 0.029,
+      "counter_flow_mean": 0.86,
+      "jostle_pressure_p90": 0.158
+    },
+    "hermes_bottleneck": {
+      "runs": 5,
+      "windows": 113,
+      "density_mean": 3.631,
+      "density_p95": 5.453,
+      "speed_median_mps": 0.591,
+      "jostling_var_median": 0.1507,
+      "counter_flow_mean": 0.106,
+      "jostle_pressure_p90": 0.881
+    },
+    "madras_outdoor": {
+      "runs": 9,
+      "windows": 650,
+      "density_mean": 1.398,
+      "density_p95": 2.371,
+      "speed_median_mps": 0.601,
+      "jostling_var_median": 0.0654,
+      "counter_flow_mean": 0.309,
+      "jostle_pressure_p90": 0.139
+    },
+    "rotunde_2005_bottleneck": {
+      "runs": 10,
+      "windows": 49,
+      "density_mean": 3.018,
+      "density_p95": 4.148,
+      "speed_median_mps": 1.09,
+      "jostling_var_median": 0.0205,
+      "counter_flow_mean": 0.004,
+      "jostle_pressure_p90": 0.132
+    }
+  },
+  "held_out_test_metrics": {
+    "model_a_speed": {
+      "ensemble": {
+        "mae": 0.0551,
+        "rmse": 0.0858,
+        "r2": 0.9539
+      },
+      "weidmann_1d_baseline": {
+        "mae": 0.2569,
+        "rmse": 0.3948,
+        "r2": 0.0221
+      }
+    },
+    "model_a_var_v": {
+      "note": "Stream-decomposed within-quadrant jostling variance (fixes bidirectional false crush bug).",
+      "ensemble": {
+        "mae": 0.0191,
+        "rmse": 0.0327,
+        "r2": 0.7166
+      },
+      "train_mean_baseline": {
+        "mae": 0.0416,
+        "rmse": 0.0615,
+        "r2": -0.0017
+      },
+      "conformal_90_target_coverage": 0.9,
+      "conformal_90_test_empirical_coverage": 0.9002,
+      "conformal_q90_upper_offset": 0.0247
+    },
+    "model_b_efficiency_eta": {
+      "ensemble": {
+        "mae": 0.1187,
+        "rmse": 0.1651,
+        "r2": 0.6879
+      },
+      "train_mean_baseline": {
+        "mae": 0.2674,
+        "rmse": 0.2987,
+        "r2": -0.0219
+      }
+    },
+    "model_b_crush_surge_prob": {
+      "definition": "rho >= 3.5 OR (rho >= 2.2 & speed <= 0.35 m/s) OR (rho >= 2.2 & jostle_pressure >= train_p75)",
+      "pressure_surge_threshold_train_p75": 0.1471,
+      "test_positive_rate": 0.3642,
+      "ensemble": {
+        "roc_auc": 0.9947,
+        "brier": 0.026,
+        "ece": 0.0108
+      },
+      "density_only_baseline": {
+        "roc_auc": 0.9937,
+        "brier": 0.0311,
+        "ece": 0.0203
+      }
+    }
+  },
+  "prematch_risk_calculator": "Deterministic UK SGSA Green Guide & India NDMA Rubric (replaced overfit N=20 logistic model).",
+  "model_export_bytes": 110895,
+  "dataset_hashes": {
+    "julich": [
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bottleneck_metadata.json",
+        "bytes": 8278,
+        "sha256": "2e3caed61be085ddd79cb194acd7d16652bf35b63970494fecd806d98c5dee74",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bottleneck_trajectories_txt.zip",
+        "bytes": 5734950,
+        "sha256": "b77d92badc9a1de6d7981786c2580b8ce0bbaf38092f6f6273c385027def1a36",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2021.10.08_Duesseldorf_MEH_CroMa/data/2021bottleneck/2021bottleneck_trajecories_txt.zip",
+        "bytes": 42567569,
+        "sha256": "5307733e5749f29d4a4516e61a4e5e642607d69e48798d34a4ded90b89df3d99",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2005.12.07_Juelich_Rotunde_Bottleneck/data/2005bottleneck1_metadata.json",
+        "bytes": 20896,
+        "sha256": "03d95ccf4d5e1716fca9c0107a0f14fd8b83881d70c4737b41fa85a879f9eef7",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2005.12.07_Juelich_Rotunde_Bottleneck/data/trajectories_txt.zip",
+        "bytes": 92656,
+        "sha256": "59b11bda136d4660e61a623900e7f0f3028254f3d07c8da2997f2f44537bce46",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_90/2013crossing_90_metadata.json",
+        "bytes": 53590,
+        "sha256": "a20c67ceef3428679eb765c97dc56bf022d87be1c97551dd111232cbaf271288",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_90/2013crossing_90_trajectories_txt.zip",
+        "bytes": 86275721,
+        "sha256": "64c14b11251ac6fdd530939014bf74a81cebae54e275465effa02bbbb66b3e89",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_120/2013crossing_120_metadata.json",
+        "bytes": 22091,
+        "sha256": "0ba72c25a30501579ac9433aeb6ac22f1c67582c7c540bc998e0e2e5db488882",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_120/2013crossing_120_trajectories_txt.zip",
+        "bytes": 53230547,
+        "sha256": "ecbfc07399c4ff5a84f0b4496a764822410301368fe17c59f8655c2494cf9f34",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2006.11.27_Duesseldorf_Casern/data/fd/fd1_b070/linie/2006corridor2_metadata.json",
+        "bytes": 61735,
+        "sha256": "1dd97cd3f423fa483c4d5c787c4d7573c5e491f9b4fbd031a5fab82efeef5291",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2006.11.27_Duesseldorf_Casern/data/fd/fd1_b070/linie/2006corridor2_trajectories_cam1_txt.zip",
+        "bytes": 3308277,
+        "sha256": "0831deedd35b843600c67bf493e6e77515fa824816824951625de5510b347b0d",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2006.11.27_Duesseldorf_Casern/data/fd/fd1_b070/linie/2006corridor2_trajectories_cam2_txt.zip",
+        "bytes": 3312050,
+        "sha256": "fa99831d6f8b64522ddd99195af9d4839cc4008b6ec37af6641aa7d9d20052c1",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_closed_metadata.json",
+        "bytes": 19084,
+        "sha256": "0967ea58931a968d8a64535258b135e70adec5bd19a9b6459b818b9dd8b5774a",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_closed_trajectories_txt.zip",
+        "bytes": 18128181,
+        "sha256": "d04855e579809430d42998c64d9c16f29f0ce138f533f1c99b0b19edfd77433f",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_open_metadata.json",
+        "bytes": 30198,
+        "sha256": "34b4992ff11c631da957ff97215b1247912d2cbeb98097c325c7e8124a09b781",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_open_trajectories_txt.zip",
+        "bytes": 17837801,
+        "sha256": "dd57948f026440d1c0f0aa947e7ec474861c6a549d235d394fa1a6d8deb05a31",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_asymmetric_metadata.json",
+        "bytes": 11558,
+        "sha256": "17b783e89ee26c34e817915477bb8593ca748c1e79d952ad20092f8eb882bb58",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_asymmetric_trajectories_txt.zip",
+        "bytes": 1804149,
+        "sha256": "733889922956acbaf11cbfb28b6e5f3b57b26ef87448e3ef72b9e0774eb5e68a",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_free_metadata.json",
+        "bytes": 10379,
+        "sha256": "e0046613523d493cb03600196f318c703773fdb9d20c87b0d7ff720358c7ab1f",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_free_trajectories_txt.zip",
+        "bytes": 2571523,
+        "sha256": "d92d1e1531c4313469bbfca6993965e5bfe679923619e68ac05e3d9c19184333",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_symmetric_metadata.json",
+        "bytes": 18219,
+        "sha256": "a800b9a31c4068fb764cc92416b40d07e53a25b72aaa98259697a8158bf7b4a7",
+        "status": 200
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_symmetric_trajectories_txt.zip",
+        "bytes": 7369438,
+        "sha256": "c540ee12c6f1f9b98bba802ef0a54a5965d39b3f3a88bfa804c46c0c0417e0d7",
+        "status": 200
+      }
+    ],
+    "madras": [
+      {
+        "url": "https://zenodo.org/api/records/13830435/files/Data_Madras.zip/content",
+        "bytes": 33639872,
+        "sha256": "efd80ef53dcf124286e5ca280d7d3daf52e0b6b2fe9441afb1d23c9a0baf150c",
+        "status": 200
+      }
+    ],
+    "bmrcl_gtfs": [
+      {
+        "url": "https://raw.githubusercontent.com/Vonter/bmrcl-gtfs/main/gtfs/bmrcl.zip",
+        "bytes": 2619067,
+        "sha256": "e7479dd5d98d6496884a30622dc18ef5eb136b30c3d93f805b17dcd61208145e",
+        "status": 200
+      }
+    ]
+  }
+}

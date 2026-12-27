@@ -1,9 +1,9 @@
 import React from 'react';
 import { Play, Pause, RotateCcw } from 'lucide-react';
-import { SCENARIOS } from '../engine/simulation';
+import { SCENARIOS, TICK_DURATION_SEC } from '../engine/simulation';
 
 function formatSimClock(tickCount) {
-  const totalSeconds = Math.max(0, Math.floor(Number(tickCount) || 0)) * 15;
+  const totalSeconds = Math.max(0, Math.floor(Number(tickCount) || 0)) * TICK_DURATION_SEC;
   const mins = Math.floor(totalSeconds / 60);
   const secs = totalSeconds % 60;
   return `T+${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
@@ -17,14 +17,12 @@ export default function Controls({
   onSpeedChange,
   onPlayPause,
   isPaused,
-  onReset
+  onReset,
 }) {
-  const isEvac = scenario === SCENARIOS.EMERGENCY_EVACUATION;
-
   return (
     <div className="command-controls">
-      <div className="scenario-bar" role="group" aria-label="Matchday Scenario">
-        {Object.values(SCENARIOS).map(s => {
+      <div className="scenario-bar" role="group" aria-label="Simulation Phase">
+        {[SCENARIOS.PRE_MATCH_SURGE, SCENARIOS.HALFTIME_RUSH, SCENARIOS.POST_MATCH_EGRESS, SCENARIOS.EMERGENCY_EVACUATION].map(s => {
           const active = scenario === s;
           const evac = s === SCENARIOS.EMERGENCY_EVACUATION;
           return (
@@ -44,17 +42,18 @@ export default function Controls({
       <div className="playback-group">
         <div className="sim-clock" aria-label="Simulation Clock">
           <span className="sim-clock-time">{formatSimClock(tickCount)}</span>
-          <span className="sim-clock-meta">{`TICK #${tickCount}`}</span>
+          <span className="sim-clock-meta">{`Step #${tickCount}`}</span>
         </div>
 
         <button
           type="button"
           onClick={onPlayPause}
-          aria-label={isPaused ? 'Resume simulation' : 'Pause simulation'}
-          title={isPaused ? 'Resume simulation' : 'Pause simulation'}
-          className="icon-btn primary"
+          aria-label={isPaused ? 'Start simulation' : 'Pause simulation'}
+          className="ops-btn blue sm"
+          style={{ minWidth: 120 }}
         >
-          {isPaused ? <Play size={14} fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
+          {isPaused ? <Play size={12} fill="currentColor" /> : <Pause size={12} fill="currentColor" />}
+          {isPaused ? (tickCount === 0 ? 'Start Scenario' : 'Resume') : 'Pause'}
         </button>
 
         <div className="speed-group" role="group" aria-label="Simulation speed">
@@ -75,16 +74,11 @@ export default function Controls({
           type="button"
           onClick={onReset}
           aria-label="Reset simulation"
-          title="Reset simulation to zero state (preserves resolved alert trail)"
+          title="Reset scenario clock to T+00:00 and re-sync from Gate Operations"
           className="icon-btn"
         >
           <RotateCcw size={14} />
         </button>
-
-        <span className={`status-pill ${isEvac ? 'evac' : isPaused ? 'paused' : 'live'}`}>
-          <span className={`status-dot ${isPaused ? '' : 'pulse'}`} />
-          {isEvac ? 'Evac' : isPaused ? 'Paused' : 'Live'}
-        </span>
       </div>
     </div>
   );

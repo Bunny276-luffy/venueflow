@@ -1,0 +1,524 @@
+{
+  "generated_at": "2026-12-27T09:05:25Z",
+  "disk_root": "F:\\VENUEFLOW_DATA",
+  "datasets": {
+    "julich": [
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bottleneck_metadata.json",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\hermes_bottleneck__2009bottleneck_metadata.json",
+        "status": 200,
+        "bytes": 8278,
+        "sha256": "2e3caed61be085ddd79cb194acd7d16652bf35b63970494fecd806d98c5dee74",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bottleneck_metadata.json",
+        "regime_page": "hermes_bottleneck"
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bottleneck_trajectories_txt.zip",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\hermes_bottleneck__2009bottleneck_trajectories_txt.zip",
+        "status": 200,
+        "bytes": 5734950,
+        "sha256": "b77d92badc9a1de6d7981786c2580b8ce0bbaf38092f6f6273c385027def1a36",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bottleneck_trajectories_txt.zip",
+        "regime_page": "hermes_bottleneck",
+        "extracted_count": 5,
+        "extracted_dir": "F:\\VENUEFLOW_DATA\\datasets\\julich\\extracted\\hermes_bottleneck__hermes_bottleneck__2009bottleneck_trajectories_txt",
+        "sample_files": [
+          "ao-240-400.txt",
+          "ao-300-400.txt",
+          "ao-360-400.txt",
+          "ao-440-400.txt",
+          "ao-500-400.txt"
+        ]
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2021.10.08_Duesseldorf_MEH_CroMa/data/2021bottleneck/2021bottleneck_trajecories_txt.zip",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\bottleneck__2021bottleneck_trajecories_txt.zip",
+        "status": 200,
+        "bytes": 42567569,
+        "sha256": "5307733e5749f29d4a4516e61a4e5e642607d69e48798d34a4ded90b89df3d99",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2021.10.08_Duesseldorf_MEH_CroMa/data/2021bottleneck/2021bottleneck_trajecories_txt.zip",
+        "regime_page": "bottleneck",
+        "extracted_count": 24,
+        "extracted_dir": "F:\\VENUEFLOW_DATA\\datasets\\julich\\extracted\\bottleneck__bottleneck__2021bottleneck_trajecories_txt",
+        "sample_files": [
+          "4D010_w120_l200_h0.txt",
+          "4D020_w120_l200_h1.txt",
+          "4D030_w080_l200_h0.txt",
+          "4D040_w080_l200_h1.txt",
+          "4D050_w160_l021_h0.txt",
+          "4D060_w160_l021_h1.txt",
+          "4D070_w120_l021_h0.txt",
+          "4D080_w120_l021_h1.txt",
+          "4D090_w100_l021_h0.txt",
+          "4D100_w100_l021_h1.txt"
+        ]
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2005.12.07_Juelich_Rotunde_Bottleneck/data/2005bottleneck1_metadata.json",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\bottleneck1__2005bottleneck1_metadata.json",
+        "status": 200,
+        "bytes": 20896,
+        "sha256": "03d95ccf4d5e1716fca9c0107a0f14fd8b83881d70c4737b41fa85a879f9eef7",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2005.12.07_Juelich_Rotunde_Bottleneck/data/2005bottleneck1_metadata.json",
+        "regime_page": "bottleneck1"
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2005.12.07_Juelich_Rotunde_Bottleneck/data/trajectories_txt.zip",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\bottleneck1__trajectories_txt.zip",
+        "status": 200,
+        "bytes": 92656,
+        "sha256": "59b11bda136d4660e61a623900e7f0f3028254f3d07c8da2997f2f44537bce46",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2005.12.07_Juelich_Rotunde_Bottleneck/data/trajectories_txt.zip",
+        "regime_page": "bottleneck1",
+        "extracted_count": 16,
+        "extracted_dir": "F:\\VENUEFLOW_DATA\\datasets\\julich\\extracted\\bottleneck1__bottleneck1__trajectories_txt",
+        "sample_files": [
+          "080_20.txt",
+          "080_40.txt",
+          "080_60.txt",
+          "090_20.txt",
+          "090_40.txt",
+          "090_60.txt",
+          "100_20.txt",
+          "100_40.txt",
+          "100_60.txt",
+          "110_20.txt"
+        ]
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_90/2013crossing_90_metadata.json",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\crossing_90__2013crossing_90_metadata.json",
+        "status": 200,
+        "bytes": 53590,
+        "sha256": "a20c67ceef3428679eb765c97dc56bf022d87be1c97551dd111232cbaf271288",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_90/2013crossing_90_metadata.json",
+        "regime_page": "crossing_90"
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_90/2013crossing_90_trajectories_txt.zip",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\crossing_90__2013crossing_90_trajectories_txt.zip",
+        "status": 200,
+        "bytes": 86275721,
+        "sha256": "64c14b11251ac6fdd530939014bf74a81cebae54e275465effa02bbbb66b3e89",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_90/2013crossing_90_trajectories_txt.zip",
+        "regime_page": "crossing_90",
+        "extracted_count": 43,
+        "extracted_dir": "F:\\VENUEFLOW_DATA\\datasets\\julich\\extracted\\crossing_90__crossing_90__2013crossing_90_trajectories_txt",
+        "sample_files": [
+          "crossing_90_a_01.txt",
+          "crossing_90_a_02.txt",
+          "crossing_90_a_03.txt",
+          "crossing_90_a_04.txt",
+          "crossing_90_a_05.txt",
+          "crossing_90_a_06.txt",
+          "crossing_90_a_07.txt",
+          "crossing_90_a_08.txt",
+          "crossing_90_a_09.txt",
+          "crossing_90_a_10.txt"
+        ]
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_120/2013crossing_120_metadata.json",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\crossing_120__2013crossing_120_metadata.json",
+        "status": 200,
+        "bytes": 22091,
+        "sha256": "0ba72c25a30501579ac9433aeb6ac22f1c67582c7c540bc998e0e2e5db488882",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_120/2013crossing_120_metadata.json",
+        "regime_page": "crossing_120"
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_120/2013crossing_120_trajectories_txt.zip",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\crossing_120__2013crossing_120_trajectories_txt.zip",
+        "status": 200,
+        "bytes": 53230547,
+        "sha256": "ecbfc07399c4ff5a84f0b4496a764822410301368fe17c59f8655c2494cf9f34",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_120/2013crossing_120_trajectories_txt.zip",
+        "regime_page": "crossing_120",
+        "extracted_count": 16,
+        "extracted_dir": "F:\\VENUEFLOW_DATA\\datasets\\julich\\extracted\\crossing_120__crossing_120__2013crossing_120_trajectories_txt",
+        "sample_files": [
+          "crossing_120_a_01.txt",
+          "crossing_120_a_02.txt",
+          "crossing_120_a_03.txt",
+          "crossing_120_a_04.txt",
+          "crossing_120_a_05.txt",
+          "crossing_120_a_06.txt",
+          "crossing_120_a_07.txt",
+          "crossing_120_b_01.txt",
+          "crossing_120_b_02.txt",
+          "crossing_120_c_01.txt"
+        ]
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2006.11.27_Duesseldorf_Casern/data/fd/fd1_b070/linie/2006corridor2_metadata.json",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\corridor2__2006corridor2_metadata.json",
+        "status": 200,
+        "bytes": 61735,
+        "sha256": "1dd97cd3f423fa483c4d5c787c4d7573c5e491f9b4fbd031a5fab82efeef5291",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2006.11.27_Duesseldorf_Casern/data/fd/fd1_b070/linie/2006corridor2_metadata.json",
+        "regime_page": "corridor2"
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2006.11.27_Duesseldorf_Casern/data/fd/fd1_b070/linie/2006corridor2_trajectories_cam1_txt.zip",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\corridor2__2006corridor2_trajectories_cam1_txt.zip",
+        "status": 200,
+        "bytes": 3308277,
+        "sha256": "0831deedd35b843600c67bf493e6e77515fa824816824951625de5510b347b0d",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2006.11.27_Duesseldorf_Casern/data/fd/fd1_b070/linie/2006corridor2_trajectories_cam1_txt.zip",
+        "regime_page": "corridor2",
+        "extracted_count": 13,
+        "extracted_dir": "F:\\VENUEFLOW_DATA\\datasets\\julich\\extracted\\corridor2__corridor2__2006corridor2_trajectories_cam1_txt",
+        "sample_files": [
+          "fd1_n14.txt",
+          "fd1_n17.txt",
+          "fd1_n17_2.txt",
+          "fd1_n20.txt",
+          "fd1_n22.txt",
+          "fd1_n25.txt",
+          "fd1_n28.txt",
+          "fd1_n34.txt",
+          "fd1_n39.txt",
+          "fd1_n45.txt"
+        ]
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2006.11.27_Duesseldorf_Casern/data/fd/fd1_b070/linie/2006corridor2_trajectories_cam2_txt.zip",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\corridor2__2006corridor2_trajectories_cam2_txt.zip",
+        "status": 200,
+        "bytes": 3312050,
+        "sha256": "fa99831d6f8b64522ddd99195af9d4839cc4008b6ec37af6641aa7d9d20052c1",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2006.11.27_Duesseldorf_Casern/data/fd/fd1_b070/linie/2006corridor2_trajectories_cam2_txt.zip",
+        "regime_page": "corridor2",
+        "extracted_count": 13,
+        "extracted_dir": "F:\\VENUEFLOW_DATA\\datasets\\julich\\extracted\\corridor2__corridor2__2006corridor2_trajectories_cam2_txt",
+        "sample_files": [
+          "fd1_n14.txt",
+          "fd1_n17.txt",
+          "fd1_n17_2.txt",
+          "fd1_n20.txt",
+          "fd1_n22.txt",
+          "fd1_n25.txt",
+          "fd1_n28.txt",
+          "fd1_n34.txt",
+          "fd1_n39.txt",
+          "fd1_n45.txt"
+        ]
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_closed_metadata.json",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\corridor3__2009unidirectional_closed_metadata.json",
+        "status": 200,
+        "bytes": 19084,
+        "sha256": "0967ea58931a968d8a64535258b135e70adec5bd19a9b6459b818b9dd8b5774a",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_closed_metadata.json",
+        "regime_page": "corridor3"
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_closed_trajectories_txt.zip",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\corridor3__2009unidirectional_closed_trajectories_txt.zip",
+        "status": 200,
+        "bytes": 18128181,
+        "sha256": "d04855e579809430d42998c64d9c16f29f0ce138f533f1c99b0b19edfd77433f",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_closed_trajectories_txt.zip",
+        "regime_page": "corridor3",
+        "extracted_count": 24,
+        "extracted_dir": "F:\\VENUEFLOW_DATA\\datasets\\julich\\extracted\\corridor3__corridor3__2009unidirectional_closed_trajectories_txt",
+        "sample_files": [
+          "ug-100-007.txt",
+          "ug-100-015.txt",
+          "ug-100-030.txt",
+          "ug-100-045.txt",
+          "ug-100-060.txt",
+          "ug-100-075.txt",
+          "ug-100-090.txt",
+          "ug-100-120.txt",
+          "ug-140-010.txt",
+          "ug-140-020.txt"
+        ]
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_open_metadata.json",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\corridor3__2009unidirectional_open_metadata.json",
+        "status": 200,
+        "bytes": 30198,
+        "sha256": "34b4992ff11c631da957ff97215b1247912d2cbeb98097c325c7e8124a09b781",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_open_metadata.json",
+        "regime_page": "corridor3"
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_open_trajectories_txt.zip",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\corridor3__2009unidirectional_open_trajectories_txt.zip",
+        "status": 200,
+        "bytes": 17837801,
+        "sha256": "dd57948f026440d1c0f0aa947e7ec474861c6a549d235d394fa1a6d8deb05a31",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_open_trajectories_txt.zip",
+        "regime_page": "corridor3",
+        "extracted_count": 29,
+        "extracted_dir": "F:\\VENUEFLOW_DATA\\datasets\\julich\\extracted\\corridor3__corridor3__2009unidirectional_open_trajectories_txt",
+        "sample_files": [
+          "uo-050-180-180.txt",
+          "uo-060-180-180.txt",
+          "uo-065-240-240.txt",
+          "uo-070-180-180.txt",
+          "uo-080-240-240.txt",
+          "uo-080-300-300.txt",
+          "uo-080-300-300v2.txt",
+          "uo-095-240-240.txt",
+          "uo-100-180-180.txt",
+          "uo-100-300-300.txt"
+        ]
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_asymmetric_metadata.json",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\corridor4__2009bidirectional_asymmetric_metadata.json",
+        "status": 200,
+        "bytes": 11558,
+        "sha256": "17b783e89ee26c34e817915477bb8593ca748c1e79d952ad20092f8eb882bb58",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_asymmetric_metadata.json",
+        "regime_page": "corridor4"
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_asymmetric_trajectories_txt.zip",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\corridor4__2009bidirectional_asymmetric_trajectories_txt.zip",
+        "status": 200,
+        "bytes": 1804149,
+        "sha256": "733889922956acbaf11cbfb28b6e5f3b57b26ef87448e3ef72b9e0774eb5e68a",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_asymmetric_trajectories_txt.zip",
+        "regime_page": "corridor4",
+        "extracted_count": 6,
+        "extracted_dir": "F:\\VENUEFLOW_DATA\\datasets\\julich\\extracted\\corridor4__corridor4__2009bidirectional_asymmetric_trajectories_txt",
+        "sample_files": [
+          "boa-300-050-070.txt",
+          "boa-300-050-085.txt",
+          "boa-300-055-095.txt",
+          "boa-300-065-105.txt",
+          "boa-300-080-120.txt",
+          "boa-300-frei.txt"
+        ]
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_free_metadata.json",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\corridor4__2009bidirectional_free_metadata.json",
+        "status": 200,
+        "bytes": 10379,
+        "sha256": "e0046613523d493cb03600196f318c703773fdb9d20c87b0d7ff720358c7ab1f",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_free_metadata.json",
+        "regime_page": "corridor4"
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_free_trajectories_txt.zip",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\corridor4__2009bidirectional_free_trajectories_txt.zip",
+        "status": 200,
+        "bytes": 2571523,
+        "sha256": "d92d1e1531c4313469bbfca6993965e5bfe679923619e68ac05e3d9c19184333",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_free_trajectories_txt.zip",
+        "regime_page": "corridor4",
+        "extracted_count": 5,
+        "extracted_dir": "F:\\VENUEFLOW_DATA\\datasets\\julich\\extracted\\corridor4__corridor4__2009bidirectional_free_trajectories_txt",
+        "sample_files": [
+          "bo-360-050-050.txt",
+          "bo-360-075-075.txt",
+          "bo-360-090-090.txt",
+          "bo-360-120-120.txt",
+          "bo-360-160-160.txt"
+        ]
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_symmetric_metadata.json",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\corridor4__2009bidirectional_symmetric_metadata.json",
+        "status": 200,
+        "bytes": 18219,
+        "sha256": "a800b9a31c4068fb764cc92416b40d07e53a25b72aaa98259697a8158bf7b4a7",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_symmetric_metadata.json",
+        "regime_page": "corridor4"
+      },
+      {
+        "url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_symmetric_trajectories_txt.zip",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\julich\\corridor4__2009bidirectional_symmetric_trajectories_txt.zip",
+        "status": 200,
+        "bytes": 7369438,
+        "sha256": "c540ee12c6f1f9b98bba802ef0a54a5965d39b3f3a88bfa804c46c0c0417e0d7",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_symmetric_trajectories_txt.zip",
+        "regime_page": "corridor4",
+        "extracted_count": 13,
+        "extracted_dir": "F:\\VENUEFLOW_DATA\\datasets\\julich\\extracted\\corridor4__corridor4__2009bidirectional_symmetric_trajectories_txt",
+        "sample_files": [
+          "bot-300-050-050.txt",
+          "bot-300-065-065.txt",
+          "bot-300-075-075.txt",
+          "bot-300-085-085.txt",
+          "bot-300-100-100.txt",
+          "bot-360-050-050.txt",
+          "bot-360-075-075.txt",
+          "bot-360-090-090.txt",
+          "bot-360-120-120.txt",
+          "bot-360-120-120v2.txt"
+        ]
+      }
+    ],
+    "madras": [
+      {
+        "url": "https://zenodo.org/api/records/13830435/files/Data_Madras.zip/content",
+        "dest": "F:\\VENUEFLOW_DATA\\datasets\\madras\\Data_Madras.zip",
+        "status": 200,
+        "bytes": 33639872,
+        "sha256": "efd80ef53dcf124286e5ca280d7d3daf52e0b6b2fe9441afb1d23c9a0baf150c",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://zenodo.org/api/records/13830435/files/Data_Madras.zip/content",
+        "doi": "10.5281/zenodo.13830435",
+        "extracted_count": 28,
+        "extracted_dir": "F:\\VENUEFLOW_DATA\\datasets\\madras\\extracted",
+        "sample_files": [
+          "Data_Madras/Geometry.csv",
+          "Data_Madras/TopView_trajectories/TopView_1B.txt",
+          "Data_Madras/TopView_trajectories/TopView_1C.txt",
+          "Data_Madras/TopView_trajectories/TopView_1A.txt",
+          "Data_Madras/TopView_trajectories/TopView_2F.txt",
+          "Data_Madras/TopView_trajectories/TopView_2D.txt",
+          "Data_Madras/TopView_trajectories/TopView_2E.txt",
+          "Data_Madras/TopView_trajectories/TopView_2A.txt",
+          "Data_Madras/TopView_trajectories/TopView_2B.txt",
+          "Data_Madras/TopView_trajectories/TopView_2C.txt",
+          "Data_Madras/LargeView_trajectories/LargeView_zoom_O.txt",
+          "Data_Madras/LargeView_trajectories/LargeView_density.txt",
+          "Data_Madras/LargeView_trajectories/LargeView_zoom_A.txt",
+          "Data_Madras/LargeView_trajectories/LargeView_tracers.txt",
+          "Data_Madras/Surveys/survey_results.csv",
+          "Data_Madras/Surveys/README_survey.md",
+          "Data_Madras/GPS_traces_&_physical_contacts/contacts.csv",
+          "Data_Madras/GPS_traces_&_physical_contacts/GPSTracks/Subject_22.gpx",
+          "Data_Madras/GPS_traces_&_physical_contacts/GPSTracks/Subject_21.gpx",
+          "Data_Madras/GPS_traces_&_physical_contacts/GPSTracks/Subject_20.gpx",
+          "Data_Madras/GPS_traces_&_physical_contacts/GPSTracks/Subject_25.gpx",
+          "Data_Madras/GPS_traces_&_physical_contacts/GPSTracks/Subject_9.gpx",
+          "Data_Madras/GPS_traces_&_physical_contacts/GPSTracks/Subject_8.gpx",
+          "Data_Madras/GPS_traces_&_physical_contacts/GPSTracks/Subject_6.gpx",
+          "Data_Madras/GPS_traces_&_physical_contacts/GPSTracks/Subject_7.gpx"
+        ]
+      }
+    ],
+    "bmrcl_gtfs": [
+      {
+        "url": "https://raw.githubusercontent.com/Vonter/bmrcl-gtfs/main/gtfs/bmrcl.zip",
+        "dest": "F:\\VENUEFLOW_DATA\\gtfs\\bmrcl\\bmrcl.zip",
+        "status": 200,
+        "bytes": 2619067,
+        "sha256": "e7479dd5d98d6496884a30622dc18ef5eb136b30c3d93f805b17dcd61208145e",
+        "skipped": false,
+        "error": null,
+        "final_url": "https://raw.githubusercontent.com/Vonter/bmrcl-gtfs/main/gtfs/bmrcl.zip",
+        "feed_id": "mdb-3634",
+        "extracted_count": 22,
+        "extracted_dir": "F:\\VENUEFLOW_DATA\\gtfs\\bmrcl\\extracted",
+        "sample_files": [
+          "agency.txt",
+          "feed_info.txt",
+          "stops.txt",
+          "shapes.txt",
+          "routes.txt",
+          "trips.txt",
+          "stop_times.txt",
+          "fare_attributes.txt",
+          "fare_rules.txt",
+          "transfers.txt",
+          "levels.txt",
+          "pathways.txt",
+          "attributions.txt",
+          "translations.txt",
+          "calendar.txt",
+          "calendar_dates.txt",
+          "fare_media.txt",
+          "fare_products.txt",
+          "fare_leg_rules.txt",
+          "timeframes.txt"
+        ]
+      }
+    ]
+  },
+  "julich_pages_probed": {
+    "hermes_bottleneck": [
+      "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bottleneck_metadata.json",
+      "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bottleneck_trajectories_txt.zip"
+    ],
+    "bottleneck": [
+      "https://ped.fz-juelich.de/experiments/2021.10.08_Duesseldorf_MEH_CroMa/data/2021bottleneck/2021bottleneck_trajecories_txt.zip"
+    ],
+    "bottleneck1": [
+      "https://ped.fz-juelich.de/experiments/2005.12.07_Juelich_Rotunde_Bottleneck/data/2005bottleneck1_metadata.json",
+      "https://ped.fz-juelich.de/experiments/2005.12.07_Juelich_Rotunde_Bottleneck/data/trajectories_txt.zip"
+    ],
+    "crossing_90": [
+      "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_90/2013crossing_90_metadata.json",
+      "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_90/2013crossing_90_trajectories_txt.zip"
+    ],
+    "crossing_120": [
+      "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_120/2013crossing_120_metadata.json",
+      "https://ped.fz-juelich.de/experiments/2013.06.19_Duesseldorf_Messe_BaSiGo/data/2013crossing_120/2013crossing_120_trajectories_txt.zip"
+    ],
+    "corridor1": [],
+    "corridor2": [
+      "https://ped.fz-juelich.de/experiments/2006.11.27_Duesseldorf_Casern/data/fd/fd1_b070/linie/2006corridor2_metadata.json",
+      "https://ped.fz-juelich.de/experiments/2006.11.27_Duesseldorf_Casern/data/fd/fd1_b070/linie/2006corridor2_trajectories_cam1_txt.zip",
+      "https://ped.fz-juelich.de/experiments/2006.11.27_Duesseldorf_Casern/data/fd/fd1_b070/linie/2006corridor2_trajectories_cam2_txt.zip"
+    ],
+    "corridor3": [
+      "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_closed_metadata.json",
+      "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_closed_trajectories_txt.zip",
+      "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_open_metadata.json",
+      "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009unidirectional_open_trajectories_txt.zip"
+    ],
+    "corridor4": [
+      "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_asymmetric_metadata.json",
+      "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_asymmetric_trajectories_txt.zip",
+      "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_free_metadata.json",
+      "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_free_trajectories_txt.zip",
+      "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_symmetric_metadata.json",
+      "https://ped.fz-juelich.de/experiments/2009.05.12_Duesseldorf_Messe_Hermes/data/zip/2009bidirectional_symmetric_trajectories_txt.zip"
+    ]
+  }
+}

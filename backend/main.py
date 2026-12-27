@@ -6,8 +6,8 @@ import os
 
 app = FastAPI(
     title="VenueFlow API",
-    description="Stadium Crowd Safety & Operations Command Center - Deterministic Simulation Host",
-    version="2.0.0"
+    description="Optional static host for the standalone VenueFlow v5 offline crowd-safety platform.",
+    version="5.0.0"
 )
 
 # Configure CORS via environment variables for cloud deployments (Vercel + Render/Cloud Run)
@@ -42,8 +42,8 @@ def health_check():
     """Health check endpoint."""
     return {
         "status": "ok",
-        "message": "VenueFlow Deterministic Engine v2.0",
-        "engine": "Little's Law Crowd-Flow"
+        "message": "VenueFlow Offline Operations Platform v5.0",
+        "engine": "Standalone Browser Engine + Jülich/MADRAS Physics Model"
     }
 
 

@@ -1,0 +1,250 @@
+{
+  "bmrcl_mdb_3634": {
+    "feed_file": "F:\\VENUEFLOW_DATA\\gtfs\\bmrcl\\bmrcl.zip",
+    "route_count": 4,
+    "matched_stops": [
+      {
+        "stop_id": "CBPK",
+        "stop_name": "Cubbon Park",
+        "lat": 12.980958,
+        "lon": 77.59757
+      },
+      {
+        "stop_id": "CBPK_PF1",
+        "stop_name": "Cubbon Park",
+        "lat": 12.980979,
+        "lon": 77.59757
+      },
+      {
+        "stop_id": "CBPK_PF2",
+        "stop_name": "Cubbon Park",
+        "lat": 12.980895,
+        "lon": 77.597565
+      },
+      {
+        "stop_id": "CBPK_A",
+        "stop_name": "Cubbon Park \u2013 Entrance A",
+        "lat": 12.980761,
+        "lon": 77.598366
+      },
+      {
+        "stop_id": "CBPK_B",
+        "stop_name": "Cubbon Park \u2013 Entrance B",
+        "lat": 12.980257,
+        "lon": 77.59795
+      },
+      {
+        "stop_id": "CBPK_C",
+        "stop_name": "Cubbon Park \u2013 Entrance C",
+        "lat": 12.980964,
+        "lon": 77.59695
+      },
+      {
+        "stop_id": "CBPK_D",
+        "stop_name": "Cubbon Park \u2013 Entrance D",
+        "lat": 12.981082,
+        "lon": 77.596565
+      },
+      {
+        "stop_id": "CBPK_E",
+        "stop_name": "Cubbon Park \u2013 Entrance E",
+        "lat": 12.981751,
+        "lon": 77.596436
+      },
+      {
+        "stop_id": "CBPK_F",
+        "stop_name": "Cubbon Park \u2013 Entrance F",
+        "lat": 12.981375,
+        "lon": 77.59632
+      },
+      {
+        "stop_id": "CBPK_G",
+        "stop_name": "Cubbon Park \u2013 Entrance G",
+        "lat": 12.981329,
+        "lon": 77.597244
+      },
+      {
+        "stop_id": "VDSA",
+        "stop_name": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+        "lat": 12.978742,
+        "lon": 77.59164
+      },
+      {
+        "stop_id": "VDSA_PF1",
+        "stop_name": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+        "lat": 12.978996,
+        "lon": 77.59183
+      },
+      {
+        "stop_id": "VDSA_PF2",
+        "stop_name": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+        "lat": 12.977973,
+        "lon": 77.59111
+      },
+      {
+        "stop_id": "VDSA_A",
+        "stop_name": "Dr. B. R. Ambedkar Station, Vidhana Soudha \u2013 Entrance A",
+        "lat": 12.980113,
+        "lon": 77.592636
+      },
+      {
+        "stop_id": "VDSA_B",
+        "stop_name": "Dr. B. R. Ambedkar Station, Vidhana Soudha \u2013 Entrance B",
+        "lat": 12.979424,
+        "lon": 77.592575
+      },
+      {
+        "stop_id": "VDSA_C",
+        "stop_name": "Dr. B. R. Ambedkar Station, Vidhana Soudha \u2013 Entrance C",
+        "lat": 12.979185,
+        "lon": 77.59235
+      },
+      {
+        "stop_id": "VDSA_D",
+        "stop_name": "Dr. B. R. Ambedkar Station, Vidhana Soudha \u2013 Entrance D",
+        "lat": 12.977627,
+        "lon": 77.591
+      },
+      {
+        "stop_id": "VDSA_E",
+        "stop_name": "Dr. B. R. Ambedkar Station, Vidhana Soudha \u2013 Entrance E",
+        "lat": 12.97766,
+        "lon": 77.59028
+      },
+      {
+        "stop_id": "MAGR",
+        "stop_name": "Mahatma Gandhi Road",
+        "lat": 12.975526,
+        "lon": 77.60679
+      },
+      {
+        "stop_id": "MAGR_PF1",
+        "stop_name": "Mahatma Gandhi Road",
+        "lat": 12.975429,
+        "lon": 77.60726
+      },
+      {
+        "stop_id": "MAGR_PF2",
+        "stop_name": "Mahatma Gandhi Road",
+        "lat": 12.975628,
+        "lon": 77.6063
+      },
+      {
+        "stop_id": "MAGR_A",
+        "stop_name": "Mahatma Gandhi Road \u2013 Entrance A",
+        "lat": 12.975661,
+        "lon": 77.60647
+      },
+      {
+        "stop_id": "MAGR_B",
+        "stop_name": "Mahatma Gandhi Road \u2013 Entrance B",
+        "lat": 12.975494,
+        "lon": 77.607185
+      },
+      {
+        "stop_id": "MAGR_C",
+        "stop_name": "Mahatma Gandhi Road \u2013 Entrance C",
+        "lat": 12.975254,
+        "lon": 77.60668
+      },
+      {
+        "stop_id": "MAGR_D",
+        "stop_name": "Mahatma Gandhi Road \u2013 Entrance D",
+        "lat": 12.974822,
+        "lon": 77.6066
+      }
+    ],
+    "station_summaries": {
+      "Dr. B. R. Ambedkar Station, Vidhana Soudha": {
+        "service_id": "monday",
+        "direction_id": "1",
+        "daily_departures_one_dir": 190,
+        "median_headway_min": 5.45,
+        "peak_evening_headway_min": 4.55,
+        "peak_evening_min_gap_min": 1.07,
+        "late_egress_headway_min": 10.0,
+        "evening_pulse_offsets_min": [
+          1.72,
+          6.27,
+          7.33,
+          11.72,
+          16.27,
+          17.33,
+          21.72,
+          26.27,
+          31.72,
+          36.27,
+          41.72,
+          46.27,
+          51.72,
+          56.27,
+          58.33
+        ]
+      },
+      "Cubbon Park": {
+        "service_id": "monday",
+        "direction_id": "1",
+        "daily_departures_one_dir": 190,
+        "median_headway_min": 5.45,
+        "peak_evening_headway_min": 4.55,
+        "peak_evening_min_gap_min": 1.07,
+        "late_egress_headway_min": 10.0,
+        "evening_pulse_offsets_min": [
+          3.33,
+          7.88,
+          8.95,
+          13.33,
+          17.88,
+          18.95,
+          23.33,
+          27.88,
+          33.33,
+          37.88,
+          43.33,
+          47.88,
+          53.33,
+          57.88,
+          59.95
+        ]
+      },
+      "Mahatma Gandhi Road": {
+        "service_id": "monday",
+        "direction_id": "1",
+        "daily_departures_one_dir": 190,
+        "median_headway_min": 5.45,
+        "peak_evening_headway_min": 4.55,
+        "peak_evening_min_gap_min": 1.07,
+        "late_egress_headway_min": 10.0,
+        "evening_pulse_offsets_min": [
+          0.17,
+          5.62,
+          10.17,
+          11.23,
+          15.62,
+          20.17,
+          21.23,
+          25.62,
+          30.17,
+          35.62,
+          40.17,
+          45.62,
+          50.17,
+          55.62
+        ]
+      }
+    }
+  },
+  "hmrl_uppal": {
+    "mode": "published_bounds_with_gtfs_loader_slot",
+    "gtfs_slot_path": "data/gtfs/hmrl/hmrl.zip",
+    "gtfs_loaded": false,
+    "published_ridership_crore_per_month": [
+      1.24,
+      1.46
+    ],
+    "source_note": "L&T Metro Rail (Hyderabad) published monthly ridership band (1.24-1.46 crore/month) and typical peak/IPL headway bounds.",
+    "normal_peak_headway_min": 5.0,
+    "matchday_burst_headway_min": 3.5,
+    "estimated_pax_per_train_pulse": 950
+  }
+}

@@ -1,0 +1,1824 @@
+{
+  "source_pbf": "F:\\EVAKUATOR_SOUTH_INDIA_DATA\\osm\\southern-zone-latest.osm.pbf",
+  "source_pbf_size_bytes": 562319715,
+  "immutable_note": "Extracted from OpenStreetMap southern-zone-latest.osm.pbf. Physical geometry is locked read-only.",
+  "stadiums": {
+    "uppal": {
+      "meta": {
+        "name": "Rajiv Gandhi International Cricket Stadium, Uppal",
+        "city": "Hyderabad, Telangana",
+        "center_lat": 17.4065,
+        "center_lon": 78.5505,
+        "radius_m": 1200.0
+      },
+      "stadium_polygons": [
+        {
+          "osm_id": "way/839364278",
+          "name": "Rajiv Gandhi International Cricket Stadium",
+          "area_m2": 92254.7,
+          "capacity_tag": null,
+          "centroid_lat": 17.406148,
+          "centroid_lon": 78.550481,
+          "vertex_count": 42,
+          "sample_coords": [
+            [
+              17.405075,
+              78.551079
+            ],
+            [
+              17.405132,
+              78.551208
+            ],
+            [
+              17.406187,
+              78.551812
+            ],
+            [
+              17.40688,
+              78.552243
+            ],
+            [
+              17.407006,
+              78.551974
+            ],
+            [
+              17.406948,
+              78.551932
+            ],
+            [
+              17.407027,
+              78.55178
+            ],
+            [
+              17.407084,
+              78.55181
+            ],
+            [
+              17.407232,
+              78.551562
+            ],
+            [
+              17.407109,
+              78.551476
+            ],
+            [
+              17.407234,
+              78.551381
+            ],
+            [
+              17.40731,
+              78.551313
+            ],
+            [
+              17.407392,
+              78.551216
+            ],
+            [
+              17.407473,
+              78.5511
+            ],
+            [
+              17.407556,
+              78.550943
+            ],
+            [
+              17.40787,
+              78.550378
+            ],
+            [
+              17.407835,
+              78.550267
+            ],
+            [
+              17.407873,
+              78.55019
+            ],
+            [
+              17.407982,
+              78.550159
+            ],
+            [
+              17.408005,
+              78.550102
+            ],
+            [
+              17.407329,
+              78.549526
+            ],
+            [
+              17.406955,
+              78.549226
+            ],
+            [
+              17.406867,
+              78.549199
+            ],
+            [
+              17.406789,
+              78.549175
+            ],
+            [
+              17.406732,
+              78.549132
+            ],
+            [
+              17.406738,
+              78.549062
+            ],
+            [
+              17.406693,
+              78.548987
+            ],
+            [
+              17.406144,
+              78.54932
+            ],
+            [
+              17.405752,
+              78.549585
+            ],
+            [
+              17.405292,
+              78.549288
+            ],
+            [
+              17.404545,
+              78.548824
+            ],
+            [
+              17.404215,
+              78.549534
+            ],
+            [
+              17.403874,
+              78.550229
+            ],
+            [
+              17.403999,
+              78.550302
+            ],
+            [
+              17.404027,
+              78.550329
+            ],
+            [
+              17.404026,
+              78.550373
+            ],
+            [
+              17.404007,
+              78.550407
+            ],
+            [
+              17.40401,
+              78.550487
+            ],
+            [
+              17.404027,
+              78.550517
+            ],
+            [
+              17.404002,
+              78.550611
+            ],
+            [
+              17.404902,
+              78.551102
+            ],
+            [
+              17.405075,
+              78.551079
+            ]
+          ]
+        }
+      ],
+      "metro_stations": [
+        {
+          "osm_id": "node/7052069752",
+          "name": "Stadium",
+          "type": "station",
+          "lat": 17.4074,
+          "lon": 78.554253,
+          "distance_m": 410.6,
+          "bearing_deg": 75.9,
+          "direction": "E"
+        },
+        {
+          "osm_id": "node/7052069753",
+          "name": "NGRI",
+          "type": "station",
+          "lat": 17.414826,
+          "lon": 78.546335,
+          "distance_m": 1025.9,
+          "bearing_deg": 334.5,
+          "direction": "NW"
+        },
+        {
+          "osm_id": "node/7015719477",
+          "name": "subway_entrance",
+          "type": "subway_entrance",
+          "lat": 17.400675,
+          "lon": 78.559958,
+          "distance_m": 1194.4,
+          "bearing_deg": 122.8,
+          "direction": "SE"
+        }
+      ],
+      "bus_stop_count_900m": 0,
+      "bus_stops": [],
+      "parking_count_900m": 8,
+      "parking": [
+        {
+          "osm_id": "way/1158586281",
+          "name": "Parking Area",
+          "area_m2": 23303.4,
+          "capacity": null,
+          "lat": 17.408098,
+          "lon": 78.551053,
+          "distance_m": 187.1,
+          "direction": "N"
+        },
+        {
+          "osm_id": "node/3502039684",
+          "name": "Rajiv Gandhi Interantional Cricket Stadium parking",
+          "capacity": null,
+          "lat": 17.408747,
+          "lon": 78.551723,
+          "distance_m": 281.5,
+          "direction": "NE"
+        },
+        {
+          "osm_id": "node/9034771276",
+          "name": "Parking",
+          "capacity": null,
+          "lat": 17.408235,
+          "lon": 78.553015,
+          "distance_m": 329.3,
+          "direction": "NE"
+        },
+        {
+          "osm_id": "node/7328606944",
+          "name": "Parking",
+          "capacity": null,
+          "lat": 17.411001,
+          "lon": 78.552345,
+          "distance_m": 537.4,
+          "direction": "N"
+        },
+        {
+          "osm_id": "way/874592823",
+          "name": "Parking Area",
+          "area_m2": 3819.6,
+          "capacity": null,
+          "lat": 17.411063,
+          "lon": 78.548801,
+          "distance_m": 538.5,
+          "direction": "N"
+        },
+        {
+          "osm_id": "way/874593182",
+          "name": "Parking Area",
+          "area_m2": 1584.6,
+          "capacity": null,
+          "lat": 17.412205,
+          "lon": 78.548582,
+          "distance_m": 666.2,
+          "direction": "N"
+        },
+        {
+          "osm_id": "node/10898562839",
+          "name": "Parking",
+          "capacity": null,
+          "lat": 17.401802,
+          "lon": 78.545758,
+          "distance_m": 725.3,
+          "direction": "SW"
+        },
+        {
+          "osm_id": "node/9035013417",
+          "name": "Parking",
+          "capacity": null,
+          "lat": 17.414381,
+          "lon": 78.549117,
+          "distance_m": 888.5,
+          "direction": "N"
+        }
+      ],
+      "gate_count_380m": 9,
+      "gates": [
+        {
+          "osm_id": "node/11050705543",
+          "name": "Gate (SE)",
+          "lat": 17.405862,
+          "lon": 78.551592,
+          "distance_m": 135.9,
+          "bearing_deg": 121.5,
+          "direction": "SE"
+        },
+        {
+          "osm_id": "node/3612571397",
+          "name": "Gate (SW)",
+          "lat": 17.405406,
+          "lon": 78.549485,
+          "distance_m": 162.4,
+          "bearing_deg": 221.5,
+          "direction": "SW"
+        },
+        {
+          "osm_id": "node/11050705542",
+          "name": "Gate (S)",
+          "lat": 17.405116,
+          "lon": 78.551095,
+          "distance_m": 166.3,
+          "bearing_deg": 157.7,
+          "direction": "S"
+        },
+        {
+          "osm_id": "node/11379289142",
+          "name": "Gate (W)",
+          "lat": 17.407276,
+          "lon": 78.54811,
+          "distance_m": 267.9,
+          "bearing_deg": 288.8,
+          "direction": "W"
+        },
+        {
+          "osm_id": "node/11050705540",
+          "name": "Gate (S)",
+          "lat": 17.404065,
+          "lon": 78.550348,
+          "distance_m": 271.2,
+          "bearing_deg": 183.4,
+          "direction": "S"
+        },
+        {
+          "osm_id": "node/11050705541",
+          "name": "Gate (S)",
+          "lat": 17.404053,
+          "lon": 78.550509,
+          "distance_m": 272.1,
+          "bearing_deg": 179.8,
+          "direction": "S"
+        },
+        {
+          "osm_id": "node/11379289141",
+          "name": "Gate (NW)",
+          "lat": 17.40821,
+          "lon": 78.548005,
+          "distance_m": 326.0,
+          "bearing_deg": 305.7,
+          "direction": "NW"
+        },
+        {
+          "osm_id": "node/12850736873",
+          "name": "Gate (SW)",
+          "lat": 17.404452,
+          "lon": 78.547983,
+          "distance_m": 351.0,
+          "bearing_deg": 229.5,
+          "direction": "SW"
+        },
+        {
+          "osm_id": "node/11173416262",
+          "name": "Gate (S)",
+          "lat": 17.403278,
+          "lon": 78.550075,
+          "distance_m": 361.1,
+          "bearing_deg": 187.2,
+          "direction": "S"
+        }
+      ],
+      "road_counts_650m": {
+        "trunk": 1,
+        "tertiary": 6,
+        "primary": 1,
+        "secondary": 3,
+        "residential": 54
+      },
+      "unique_road_names": [
+        "Habsiguda Main Road",
+        "Meher Garden Road",
+        "Prajay Ashray Apts Road",
+        "Prashanthinagar Main Road",
+        "Uppal Road",
+        "Zahid Nagar Street No 2",
+        "espi rd",
+        "genpact shortcut",
+        "industry experts ln",
+        "stadium short cut"
+      ],
+      "roads_sample": [
+        {
+          "osm_id": "way/1392668379",
+          "name": "genpact shortcut",
+          "highway": "residential",
+          "lanes": null,
+          "width": null,
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 341.4,
+          "direction": "W"
+        },
+        {
+          "osm_id": "way/235099724",
+          "name": "genpact shortcut",
+          "highway": "residential",
+          "lanes": null,
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 376.1,
+          "direction": "NW"
+        },
+        {
+          "osm_id": "way/214049861",
+          "name": "espi rd",
+          "highway": "residential",
+          "lanes": null,
+          "width": null,
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 419.1,
+          "direction": "W"
+        },
+        {
+          "osm_id": "way/355688065",
+          "name": "genpact shortcut",
+          "highway": "residential",
+          "lanes": null,
+          "width": null,
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 426.9,
+          "direction": "W"
+        },
+        {
+          "osm_id": "way/1392668378",
+          "name": "genpact shortcut",
+          "highway": "residential",
+          "lanes": null,
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 513.2,
+          "direction": "N"
+        },
+        {
+          "osm_id": "way/354057656",
+          "name": "Prajay Ashray Apts Road",
+          "highway": "residential",
+          "lanes": null,
+          "width": null,
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 557.1,
+          "direction": "E"
+        },
+        {
+          "osm_id": "way/1392668375",
+          "name": "genpact shortcut",
+          "highway": "residential",
+          "lanes": null,
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 560.5,
+          "direction": "N"
+        },
+        {
+          "osm_id": "way/213859661",
+          "name": "stadium short cut",
+          "highway": "residential",
+          "lanes": null,
+          "width": null,
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 560.6,
+          "direction": "SW"
+        },
+        {
+          "osm_id": "way/214066993",
+          "name": "Zahid Nagar Street No 2",
+          "highway": "residential",
+          "lanes": null,
+          "width": null,
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 586.3,
+          "direction": "E"
+        },
+        {
+          "osm_id": "way/1133067306",
+          "name": "Meher Garden Road",
+          "highway": "secondary",
+          "lanes": null,
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 590.5,
+          "direction": "E"
+        },
+        {
+          "osm_id": "way/355709825",
+          "name": "Uppal Road",
+          "highway": "residential",
+          "lanes": null,
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 602.1,
+          "direction": "N"
+        },
+        {
+          "osm_id": "way/166515797",
+          "name": "Prashanthinagar Main Road",
+          "highway": "secondary",
+          "lanes": null,
+          "width": null,
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 618.6,
+          "direction": "E"
+        },
+        {
+          "osm_id": "way/259514639",
+          "name": "Prashanthinagar Main Road",
+          "highway": "secondary",
+          "lanes": null,
+          "width": null,
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 629.4,
+          "direction": "E"
+        },
+        {
+          "osm_id": "way/213859683",
+          "name": "stadium short cut",
+          "highway": "residential",
+          "lanes": null,
+          "width": null,
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 632.5,
+          "direction": "W"
+        },
+        {
+          "osm_id": "way/29475191",
+          "name": "Habsiguda Main Road",
+          "highway": "primary",
+          "lanes": null,
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 641.0,
+          "direction": "N"
+        },
+        {
+          "osm_id": "way/418057108",
+          "name": "Prashanthinagar Main Road",
+          "highway": "residential",
+          "lanes": null,
+          "width": null,
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 642.0,
+          "direction": "E"
+        },
+        {
+          "osm_id": "way/213859668",
+          "name": "industry experts ln",
+          "highway": "residential",
+          "lanes": null,
+          "width": null,
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 644.3,
+          "direction": "SW"
+        }
+      ]
+    },
+    "chinnaswamy": {
+      "meta": {
+        "name": "M. Chinnaswamy Stadium",
+        "city": "Bengaluru, Karnataka",
+        "center_lat": 12.9788,
+        "center_lon": 77.5996,
+        "radius_m": 1200.0
+      },
+      "stadium_polygons": [
+        {
+          "osm_id": "way/28126916",
+          "name": "M Chinnaswamy Stadium",
+          "area_m2": 36912.7,
+          "capacity_tag": null,
+          "centroid_lat": 12.978871,
+          "centroid_lon": 77.599489,
+          "vertex_count": 67,
+          "sample_coords": [
+            [
+              12.979427,
+              77.598802
+            ],
+            [
+              12.979503,
+              77.598867
+            ],
+            [
+              12.979566,
+              77.598935
+            ],
+            [
+              12.979617,
+              77.599002
+            ],
+            [
+              12.979673,
+              77.599091
+            ],
+            [
+              12.979717,
+              77.59918
+            ],
+            [
+              12.979753,
+              77.599276
+            ],
+            [
+              12.979775,
+              77.599358
+            ],
+            [
+              12.97979,
+              77.599443
+            ],
+            [
+              12.979798,
+              77.599536
+            ],
+            [
+              12.979797,
+              77.599647
+            ],
+            [
+              12.979779,
+              77.599776
+            ],
+            [
+              12.979751,
+              77.599884
+            ],
+            [
+              12.979712,
+              77.599987
+            ],
+            [
+              12.979658,
+              77.60009
+            ],
+            [
+              12.979587,
+              77.600193
+            ],
+            [
+              12.97952,
+              77.60027
+            ],
+            [
+              12.979438,
+              77.600346
+            ],
+            [
+              12.979342,
+              77.600414
+            ],
+            [
+              12.97925,
+              77.600465
+            ],
+            [
+              12.979156,
+              77.600505
+            ],
+            [
+              12.979052,
+              77.600535
+            ],
+            [
+              12.978945,
+              77.600553
+            ],
+            [
+              12.978832,
+              77.600559
+            ],
+            [
+              12.978723,
+              77.600551
+            ],
+            [
+              12.978607,
+              77.600529
+            ],
+            [
+              12.978516,
+              77.600501
+            ],
+            [
+              12.978504,
+              77.600551
+            ],
+            [
+              12.978345,
+              77.600484
+            ],
+            [
+              12.978314,
+              77.600551
+            ],
+            [
+              12.978193,
+              77.600494
+            ],
+            [
+              12.9781,
+              77.600412
+            ],
+            [
+              12.978022,
+              77.600326
+            ],
+            [
+              12.977955,
+              77.600205
+            ],
+            [
+              12.977898,
+              77.600077
+            ],
+            [
+              12.977861,
+              77.59996
+            ],
+            [
+              12.977944,
+              77.599908
+            ],
+            [
+              12.977926,
+              77.599855
+            ],
+            [
+              12.977899,
+              77.599734
+            ],
+            [
+              12.977887,
+              77.599613
+            ],
+            [
+              12.97789,
+              77.59949
+            ],
+            [
+              12.977907,
+              77.599375
+            ],
+            [
+              12.977939,
+              77.599258
+            ],
+            [
+              12.97798,
+              77.599154
+            ],
+            [
+              12.978027,
+              77.599066
+            ],
+            [
+              12.978085,
+              77.59898
+            ],
+            [
+              12.978152,
+              77.598899
+            ],
+            [
+              12.978228,
+              77.598826
+            ],
+            [
+              12.978311,
+              77.598762
+            ],
+            [
+              12.978404,
+              77.598705
+            ],
+            [
+              12.978499,
+              77.598662
+            ],
+            [
+              12.97859,
+              77.598631
+            ],
+            [
+              12.978689,
+              77.598609
+            ],
+            [
+              12.978794,
+              77.598598
+            ],
+            [
+              12.978896,
+              77.598598
+            ],
+            [
+              12.978999,
+              77.598609
+            ],
+            [
+              12.979061,
+              77.598624
+            ],
+            [
+              12.979078,
+              77.598493
+            ],
+            [
+              12.979143,
+              77.598502
+            ],
+            [
+              12.979131,
+              77.598594
+            ],
+            [
+              12.979196,
+              77.59861
+            ],
+            [
+              12.979259,
+              77.598632
+            ],
+            [
+              12.97932,
+              77.598661
+            ],
+            [
+              12.979367,
+              77.598689
+            ],
+            [
+              12.979412,
+              77.598721
+            ],
+            [
+              12.979454,
+              77.598756
+            ],
+            [
+              12.979427,
+              77.598802
+            ]
+          ]
+        }
+      ],
+      "metro_stations": [
+        {
+          "osm_id": "node/4979669546",
+          "name": "B: Chinnaswamy Stadium",
+          "type": "subway_entrance",
+          "lat": 12.980257,
+          "lon": 77.597952,
+          "distance_m": 241.1,
+          "bearing_deg": 312.2,
+          "direction": "NW"
+        },
+        {
+          "osm_id": "node/5012445080",
+          "name": "A: HAL",
+          "type": "subway_entrance",
+          "lat": 12.980761,
+          "lon": 77.598364,
+          "distance_m": 255.9,
+          "bearing_deg": 328.4,
+          "direction": "NW"
+        },
+        {
+          "osm_id": "node/6400857555",
+          "name": "Cubbon Park",
+          "type": "station",
+          "lat": 12.980958,
+          "lon": 77.597576,
+          "distance_m": 325.1,
+          "bearing_deg": 317.6,
+          "direction": "NW"
+        },
+        {
+          "osm_id": "node/4979669577",
+          "name": "C: Cubbon Park",
+          "type": "subway_entrance",
+          "lat": 12.980964,
+          "lon": 77.596946,
+          "distance_m": 374.9,
+          "bearing_deg": 309.9,
+          "direction": "NW"
+        },
+        {
+          "osm_id": "node/3671878175",
+          "name": "G: Income Tax Office",
+          "type": "subway_entrance",
+          "lat": 12.981329,
+          "lon": 77.597244,
+          "distance_m": 379.8,
+          "bearing_deg": 317.8,
+          "direction": "NW"
+        },
+        {
+          "osm_id": "node/4979669574",
+          "name": "D: BSNL Office",
+          "type": "subway_entrance",
+          "lat": 12.981082,
+          "lon": 77.596564,
+          "distance_m": 415.4,
+          "bearing_deg": 307.6,
+          "direction": "NW"
+        },
+        {
+          "osm_id": "node/3671878177",
+          "name": "F:",
+          "type": "subway_entrance",
+          "lat": 12.981375,
+          "lon": 77.596321,
+          "distance_m": 456.3,
+          "bearing_deg": 308.9,
+          "direction": "NW"
+        },
+        {
+          "osm_id": "node/10183537171",
+          "name": "E: Prestige Minsk Square",
+          "type": "subway_entrance",
+          "lat": 12.981751,
+          "lon": 77.596439,
+          "distance_m": 474.4,
+          "bearing_deg": 313.8,
+          "direction": "NW"
+        },
+        {
+          "osm_id": "node/10162674836",
+          "name": "B: High Court Side",
+          "type": "subway_entrance",
+          "lat": 12.979424,
+          "lon": 77.592572,
+          "distance_m": 764.7,
+          "bearing_deg": 275.2,
+          "direction": "W"
+        },
+        {
+          "osm_id": "node/10162674835",
+          "name": "A: Vidhana Soudha/Indian Express Side",
+          "type": "subway_entrance",
+          "lat": 12.980113,
+          "lon": 77.592634,
+          "distance_m": 768.8,
+          "bearing_deg": 280.9,
+          "direction": "W"
+        },
+        {
+          "osm_id": "node/10162674833",
+          "name": "C: High Court Side",
+          "type": "subway_entrance",
+          "lat": 12.979185,
+          "lon": 77.592349,
+          "distance_m": 786.9,
+          "bearing_deg": 273.1,
+          "direction": "W"
+        },
+        {
+          "osm_id": "node/11215576585",
+          "name": "A: Kumble Circle Side",
+          "type": "subway_entrance",
+          "lat": 12.975661,
+          "lon": 77.60647,
+          "distance_m": 822.2,
+          "bearing_deg": 115.1,
+          "direction": "SE"
+        },
+        {
+          "osm_id": "node/6400857554",
+          "name": "Mahatma Gandhi Road",
+          "type": "station",
+          "lat": 12.975526,
+          "lon": 77.60679,
+          "distance_m": 859.9,
+          "bearing_deg": 115.0,
+          "direction": "SE"
+        },
+        {
+          "osm_id": "node/6400857556",
+          "name": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+          "type": "station",
+          "lat": 12.978742,
+          "lon": 77.591639,
+          "distance_m": 862.7,
+          "bearing_deg": 269.6,
+          "direction": "W"
+        },
+        {
+          "osm_id": "node/6584009929",
+          "name": "C: Brigade Road Side",
+          "type": "subway_entrance",
+          "lat": 12.975254,
+          "lon": 77.606683,
+          "distance_m": 862.8,
+          "bearing_deg": 117.2,
+          "direction": "SE"
+        },
+        {
+          "osm_id": "node/3164545466",
+          "name": "D: Church Street Side",
+          "type": "subway_entrance",
+          "lat": 12.974822,
+          "lon": 77.6066,
+          "distance_m": 878.1,
+          "bearing_deg": 120.2,
+          "direction": "SE"
+        }
+      ],
+      "bus_stop_count_900m": 61,
+      "bus_stops": [
+        {
+          "osm_id": "node/9910066820",
+          "name": "Chinnaswamy Stadium",
+          "lat": 12.978791,
+          "lon": 77.598178,
+          "distance_m": 154.1,
+          "direction": "W"
+        },
+        {
+          "osm_id": "node/9910066819",
+          "name": "Chinnaswamy Stadium",
+          "lat": 12.978844,
+          "lon": 77.598148,
+          "distance_m": 157.4,
+          "direction": "W"
+        },
+        {
+          "osm_id": "node/6834406267",
+          "name": "Chinnaswamy Stadium",
+          "lat": 12.977413,
+          "lon": 77.598885,
+          "distance_m": 172.6,
+          "direction": "SW"
+        },
+        {
+          "osm_id": "node/4144220197",
+          "name": "Chinnaswamy Stadium",
+          "lat": 12.977396,
+          "lon": 77.59879,
+          "distance_m": 179.1,
+          "direction": "SW"
+        },
+        {
+          "osm_id": "node/4144224291",
+          "name": "Chinnaswamy Stadium",
+          "lat": 12.977216,
+          "lon": 77.599194,
+          "distance_m": 181.5,
+          "direction": "S"
+        },
+        {
+          "osm_id": "node/6834406268",
+          "name": "Chinnaswamy Stadium",
+          "lat": 12.977233,
+          "lon": 77.599121,
+          "distance_m": 181.8,
+          "direction": "S"
+        },
+        {
+          "osm_id": "node/4144220198",
+          "name": "MG Statue",
+          "lat": 12.976748,
+          "lon": 77.599959,
+          "distance_m": 231.4,
+          "direction": "S"
+        },
+        {
+          "osm_id": "node/10295411731",
+          "name": "MG Statue",
+          "lat": 12.976748,
+          "lon": 77.600065,
+          "distance_m": 233.6,
+          "direction": "S"
+        },
+        {
+          "osm_id": "node/10295411732",
+          "name": "MG Statue",
+          "lat": 12.976687,
+          "lon": 77.600029,
+          "distance_m": 239.5,
+          "direction": "S"
+        },
+        {
+          "osm_id": "node/11097276372",
+          "name": "Cubbon Park Metro Station",
+          "lat": 12.980735,
+          "lon": 77.598434,
+          "distance_m": 249.5,
+          "direction": "NW"
+        },
+        {
+          "osm_id": "node/11097276373",
+          "name": "Cubbon Park Metro Station",
+          "lat": 12.980741,
+          "lon": 77.598412,
+          "distance_m": 251.3,
+          "direction": "NW"
+        },
+        {
+          "osm_id": "node/2397087882",
+          "name": "Anil Kumble Circle",
+          "lat": 12.977723,
+          "lon": 77.601959,
+          "distance_m": 282.3,
+          "direction": "SE"
+        }
+      ],
+      "parking_count_900m": 50,
+      "parking": [
+        {
+          "osm_id": "way/327539801",
+          "name": "Parking Area",
+          "area_m2": 1508.2,
+          "capacity": null,
+          "lat": 12.977842,
+          "lon": 77.599303,
+          "distance_m": 111.3,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/52245043",
+          "name": "Parking Area",
+          "area_m2": 5680.5,
+          "capacity": null,
+          "lat": 12.978249,
+          "lon": 77.597798,
+          "distance_m": 204.7,
+          "direction": "W"
+        },
+        {
+          "osm_id": "way/332907585",
+          "name": "Parking Area",
+          "area_m2": 261.6,
+          "capacity": null,
+          "lat": 12.977082,
+          "lon": 77.60029,
+          "distance_m": 205.2,
+          "direction": "S"
+        },
+        {
+          "osm_id": "node/10887289984",
+          "name": "Parking",
+          "capacity": null,
+          "lat": 12.976288,
+          "lon": 77.600247,
+          "distance_m": 288.0,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/1463372672",
+          "name": "Parking Area",
+          "area_m2": 73.6,
+          "capacity": null,
+          "lat": 12.975739,
+          "lon": 77.602039,
+          "distance_m": 430.9,
+          "direction": "SE"
+        },
+        {
+          "osm_id": "way/327542013",
+          "name": "Parking Area",
+          "area_m2": 6150.2,
+          "capacity": null,
+          "lat": 12.975106,
+          "lon": 77.600905,
+          "distance_m": 434.4,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/1113076999",
+          "name": "BBMP Parking",
+          "area_m2": 438.2,
+          "capacity": null,
+          "lat": 12.980763,
+          "lon": 77.603129,
+          "distance_m": 440.3,
+          "direction": "NE"
+        },
+        {
+          "osm_id": "way/1463372676",
+          "name": "Parking Area",
+          "area_m2": 82.3,
+          "capacity": null,
+          "lat": 12.976018,
+          "lon": 77.602496,
+          "distance_m": 440.7,
+          "direction": "SE"
+        },
+        {
+          "osm_id": "way/1467337494",
+          "name": "Parking Area",
+          "area_m2": 41.6,
+          "capacity": null,
+          "lat": 12.976059,
+          "lon": 77.602571,
+          "distance_m": 443.3,
+          "direction": "SE"
+        },
+        {
+          "osm_id": "way/1125877422",
+          "name": "Parking Area",
+          "area_m2": 207.7,
+          "capacity": null,
+          "lat": 12.97562,
+          "lon": 77.602172,
+          "distance_m": 450.3,
+          "direction": "SE"
+        },
+        {
+          "osm_id": "way/1303005409",
+          "name": "Parking Area",
+          "area_m2": 241.9,
+          "capacity": null,
+          "lat": 12.980393,
+          "lon": 77.60366,
+          "distance_m": 474.2,
+          "direction": "E"
+        },
+        {
+          "osm_id": "node/10761493359",
+          "name": "Parking",
+          "capacity": "30",
+          "lat": 12.983,
+          "lon": 77.598615,
+          "distance_m": 479.1,
+          "direction": "N"
+        }
+      ],
+      "gate_count_380m": 59,
+      "gates": [
+        {
+          "osm_id": "node/12890345242",
+          "name": "Gate 17",
+          "lat": 12.978341,
+          "lon": 77.598685,
+          "distance_m": 111.5,
+          "bearing_deg": 242.8,
+          "direction": "SW"
+        },
+        {
+          "osm_id": "node/12890345243",
+          "name": "Gate 16",
+          "lat": 12.978236,
+          "lon": 77.598732,
+          "distance_m": 113.0,
+          "bearing_deg": 236.3,
+          "direction": "SW"
+        },
+        {
+          "osm_id": "node/12890345244",
+          "name": "Gate 15",
+          "lat": 12.978157,
+          "lon": 77.598767,
+          "distance_m": 115.1,
+          "bearing_deg": 231.6,
+          "direction": "SW"
+        },
+        {
+          "osm_id": "node/12890345211",
+          "name": "Gate 8",
+          "lat": 12.978519,
+          "lon": 77.600646,
+          "distance_m": 117.5,
+          "bearing_deg": 105.4,
+          "direction": "E"
+        },
+        {
+          "osm_id": "node/12890345245",
+          "name": "Gate 14",
+          "lat": 12.978076,
+          "lon": 77.598804,
+          "distance_m": 118.0,
+          "bearing_deg": 227.0,
+          "direction": "SW"
+        },
+        {
+          "osm_id": "node/12890345212",
+          "name": "Gate 7",
+          "lat": 12.978767,
+          "lon": 77.600706,
+          "distance_m": 119.9,
+          "bearing_deg": 91.7,
+          "direction": "E"
+        },
+        {
+          "osm_id": "node/12890345210",
+          "name": "Gate 9",
+          "lat": 12.978303,
+          "lon": 77.600593,
+          "distance_m": 121.0,
+          "bearing_deg": 117.2,
+          "direction": "SE"
+        },
+        {
+          "osm_id": "node/12890345209",
+          "name": "Gate 10",
+          "lat": 12.978139,
+          "lon": 77.600553,
+          "distance_m": 126.8,
+          "bearing_deg": 125.4,
+          "direction": "SE"
+        },
+        {
+          "osm_id": "node/12890345216",
+          "name": "Gate 5",
+          "lat": 12.979938,
+          "lon": 77.599897,
+          "distance_m": 130.5,
+          "bearing_deg": 14.3,
+          "direction": "N"
+        },
+        {
+          "osm_id": "node/12890345221",
+          "name": "Gate 4",
+          "lat": 12.979957,
+          "lon": 77.599839,
+          "distance_m": 131.3,
+          "bearing_deg": 11.4,
+          "direction": "N"
+        },
+        {
+          "osm_id": "node/12890345215",
+          "name": "Gate 3",
+          "lat": 12.97998,
+          "lon": 77.599772,
+          "distance_m": 132.5,
+          "bearing_deg": 8.1,
+          "direction": "N"
+        },
+        {
+          "osm_id": "node/12890345214",
+          "name": "Gate 6",
+          "lat": 12.979827,
+          "lon": 77.600222,
+          "distance_m": 132.6,
+          "bearing_deg": 30.5,
+          "direction": "NE"
+        },
+        {
+          "osm_id": "node/12890345241",
+          "name": "Gate 18",
+          "lat": 12.979026,
+          "lon": 77.598389,
+          "distance_m": 133.6,
+          "bearing_deg": 280.9,
+          "direction": "W"
+        },
+        {
+          "osm_id": "node/12890345213",
+          "name": "Gate 6A",
+          "lat": 12.97981,
+          "lon": 77.600273,
+          "distance_m": 133.9,
+          "bearing_deg": 33.0,
+          "direction": "NE"
+        },
+        {
+          "osm_id": "node/12890345240",
+          "name": "Gate 19",
+          "lat": 12.979098,
+          "lon": 77.598356,
+          "distance_m": 138.8,
+          "bearing_deg": 283.8,
+          "direction": "W"
+        },
+        {
+          "osm_id": "node/12890345250",
+          "name": "Gate 13",
+          "lat": 12.977669,
+          "lon": 77.598981,
+          "distance_m": 142.6,
+          "bearing_deg": 208.1,
+          "direction": "SW"
+        },
+        {
+          "osm_id": "node/12890345239",
+          "name": "Gate 20",
+          "lat": 12.979174,
+          "lon": 77.598322,
+          "distance_m": 144.6,
+          "bearing_deg": 286.7,
+          "direction": "W"
+        },
+        {
+          "osm_id": "node/12890345204",
+          "name": "Gate 11",
+          "lat": 12.977806,
+          "lon": 77.600483,
+          "distance_m": 146.2,
+          "bearing_deg": 139.1,
+          "direction": "SE"
+        },
+        {
+          "osm_id": "node/3343297213",
+          "name": "Gate 12",
+          "lat": 12.977576,
+          "lon": 77.599022,
+          "distance_m": 149.8,
+          "bearing_deg": 204.7,
+          "direction": "SW"
+        },
+        {
+          "osm_id": "node/12890345222",
+          "name": "Gate 2",
+          "lat": 12.980142,
+          "lon": 77.599293,
+          "distance_m": 152.9,
+          "bearing_deg": 347.4,
+          "direction": "N"
+        }
+      ],
+      "road_counts_650m": {
+        "unclassified": 24,
+        "tertiary": 22,
+        "residential": 28,
+        "primary": 32,
+        "secondary": 31,
+        "footway": 412,
+        "pedestrian": 3
+      },
+      "unique_road_names": [
+        "7th Cross Road",
+        "Bowring Hospital Road",
+        "Central Street",
+        "Chota Charminar Road",
+        "Church Street",
+        "Cubbon Road",
+        "Cunningham Road",
+        "Doctor B R Ambedkar Veedhi",
+        "Hospital Road",
+        "Infantry Road",
+        "Infantry Road Cross",
+        "Kasturba Cross Road",
+        "Kasturba Road",
+        "King's Road",
+        "Lady Curzon Road",
+        "Lavelle Road",
+        "Link Road",
+        "M L Subbaraju Road",
+        "MG Road Boulevard",
+        "Mahatma Gandhi Road",
+        "Maya Bazaar",
+        "Museum Cross Road",
+        "Park Road",
+        "Plain Street",
+        "Queen's Road"
+      ],
+      "roads_sample": [
+        {
+          "osm_id": "way/730432812",
+          "name": "Queen's Road",
+          "highway": "secondary",
+          "lanes": "3",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": "separate",
+          "distance_m": 130.4,
+          "direction": "SW"
+        },
+        {
+          "osm_id": "way/1125877418",
+          "name": "Link Road",
+          "highway": "unclassified",
+          "lanes": null,
+          "width": null,
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 136.5,
+          "direction": "E"
+        },
+        {
+          "osm_id": "way/107215088",
+          "name": "Cubbon Road",
+          "highway": "primary",
+          "lanes": "2",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": "separate",
+          "distance_m": 139.9,
+          "direction": "N"
+        },
+        {
+          "osm_id": "way/107215083",
+          "name": "Queen's Road",
+          "highway": "secondary",
+          "lanes": "3",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": "separate",
+          "distance_m": 143.2,
+          "direction": "W"
+        },
+        {
+          "osm_id": "way/362900185",
+          "name": "Cubbon Road",
+          "highway": "primary",
+          "lanes": "3",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": "separate",
+          "distance_m": 173.3,
+          "direction": "N"
+        },
+        {
+          "osm_id": "way/332907586",
+          "name": "Link Road",
+          "highway": "unclassified",
+          "lanes": null,
+          "width": null,
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 198.6,
+          "direction": "SE"
+        },
+        {
+          "osm_id": "way/358318637",
+          "name": "King's Road",
+          "highway": "unclassified",
+          "lanes": "2",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": "separate",
+          "distance_m": 212.7,
+          "direction": "W"
+        },
+        {
+          "osm_id": "way/1368125924",
+          "name": "",
+          "highway": "footway",
+          "lanes": null,
+          "width": "4",
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 226.0,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/1106110231",
+          "name": "Mahatma Gandhi Road",
+          "highway": "secondary",
+          "lanes": "3",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 233.7,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/824818261",
+          "name": "Mahatma Gandhi Road",
+          "highway": "secondary",
+          "lanes": "3",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 237.9,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/460600472",
+          "name": "",
+          "highway": "footway",
+          "lanes": null,
+          "width": "4",
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 238.8,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/45444005",
+          "name": "Union street",
+          "highway": "residential",
+          "lanes": null,
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 239.0,
+          "direction": "NE"
+        },
+        {
+          "osm_id": "way/355938968",
+          "name": "Queen's Road",
+          "highway": "secondary",
+          "lanes": "3",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 239.8,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/1125877419",
+          "name": "Link Road",
+          "highway": "unclassified",
+          "lanes": null,
+          "width": null,
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 243.1,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/766406223",
+          "name": "Mahatma Gandhi Road",
+          "highway": "secondary",
+          "lanes": "3",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 243.5,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/1368125926",
+          "name": "Mahatma Gandhi Road",
+          "highway": "secondary",
+          "lanes": "2",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": "separate",
+          "distance_m": 244.2,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/760700374",
+          "name": "Queen's Road",
+          "highway": "secondary",
+          "lanes": "3",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 245.8,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/1195630061",
+          "name": "Cunningham Road",
+          "highway": "residential",
+          "lanes": "2",
+          "width": null,
+          "oneway": null,
+          "sidewalk": "both",
+          "distance_m": 246.3,
+          "direction": "NW"
+        },
+        {
+          "osm_id": "way/1109912029",
+          "name": "Kasturba Road",
+          "highway": "secondary",
+          "lanes": "2",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": "left",
+          "distance_m": 247.5,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/508197005",
+          "name": "",
+          "highway": "unclassified",
+          "lanes": "2",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 248.9,
+          "direction": "SW"
+        },
+        {
+          "osm_id": "way/1373661996",
+          "name": "Lavelle Road",
+          "highway": "tertiary",
+          "lanes": "2",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 253.6,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/1101945532",
+          "name": "Mahatma Gandhi Road",
+          "highway": "secondary",
+          "lanes": "4",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 254.6,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/1312434983",
+          "name": "Kasturba Road",
+          "highway": "secondary",
+          "lanes": "3",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": "separate",
+          "distance_m": 258.2,
+          "direction": "S"
+        },
+        {
+          "osm_id": "way/760889232",
+          "name": "Cubbon Road",
+          "highway": "primary",
+          "lanes": "3",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": "separate",
+          "distance_m": 270.7,
+          "direction": "E"
+        },
+        {
+          "osm_id": "way/1368125925",
+          "name": "",
+          "highway": "footway",
+          "lanes": null,
+          "width": "4",
+          "oneway": null,
+          "sidewalk": null,
+          "distance_m": 275.2,
+          "direction": "SE"
+        },
+        {
+          "osm_id": "way/1106310175",
+          "name": "Cubbon Road",
+          "highway": "primary",
+          "lanes": "2",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": "separate",
+          "distance_m": 275.4,
+          "direction": "NW"
+        },
+        {
+          "osm_id": "way/323813903",
+          "name": "Central Street",
+          "highway": "secondary",
+          "lanes": "2",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": "separate",
+          "distance_m": 287.6,
+          "direction": "E"
+        },
+        {
+          "osm_id": "way/359476590",
+          "name": "Central Street",
+          "highway": "secondary",
+          "lanes": "2",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": null,
+          "distance_m": 302.8,
+          "direction": "E"
+        },
+        {
+          "osm_id": "way/161416663",
+          "name": "Mahatma Gandhi Road",
+          "highway": "secondary",
+          "lanes": "4",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": "separate",
+          "distance_m": 303.7,
+          "direction": "SE"
+        },
+        {
+          "osm_id": "way/1148718165",
+          "name": "Cubbon Road",
+          "highway": "primary",
+          "lanes": "4",
+          "width": null,
+          "oneway": "yes",
+          "sidewalk": "separate",
+          "distance_m": 307.9,
+          "direction": "NW"
+        }
+      ]
+    }
+  }
+}

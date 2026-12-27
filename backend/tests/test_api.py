@@ -13,8 +13,8 @@ def test_health_check():
     assert response.status_code == 200
     assert response.json() == {
         "status": "ok",
-        "message": "VenueFlow Deterministic Engine v2.0",
-        "engine": "Little's Law Crowd-Flow"
+        "message": "VenueFlow Offline Operations Platform v5.0",
+        "engine": "Standalone Browser Engine + Jülich/MADRAS Physics Model"
     }
 
 

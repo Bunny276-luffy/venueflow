@@ -1,106 +1,86 @@
-# VenueFlow — Stadium Crowd Safety & Operations Command Center
+# VenueFlow — 100% Offline Stadium Crowd Safety & Gate Operations Platform
 
-**VenueFlow** is a deterministic, physics-grounded stadium crowd safety and operations command center. It replaces guesswork and random mock metrics with mathematical crowd-flow modeling so venue operators can monitor matchday ingress, detect crush bottlenecks early, deploy turnstile/diversion mitigations, resolve triggered safety incidents with a persistent audit trail, and export verifiable matchday reports.
+**VenueFlow** is a **100% offline, standalone browser** stadium crowd safety platform featuring **instant Light & Dark Mode** (Daytime Briefing Room / Night Control Room), **two tightly synced workspaces** (`1. Gate Operations` and `2. Scenario Testing`), an **enlarged 3-Ring Stadium Flow & Spillback Map**, zero external CDN/API requests, zero `Math.random()` noise, hard physical jam-density ceilings (`5.5 people/m²`), exact global mass conservation (`Δ = 0`), strict ticketed vs. unticketed perimeter separation, and native JSON crowd-physics ensembles trained on real **Forschungszentrum Jülich** (`12` regimes) + **Lyon MADRAS** overhead pedestrian trajectories.
 
-![VenueFlow Pre-Match Surge Command Center](docs/screenshots/01-pre-match-surge.png)
-
----
-
-## Why VenueFlow Exists
-
-Stadium gate bottlenecks, concourse crushes, halftime surges, and chaotic evacuations happen when operators lack real-time flow telemetry. VenueFlow models every turnstile queue, concourse corridor, and bowl tier using deterministic equations—**zero `Math.random()` noise anywhere in the codebase**.
-
-### Governing Crowd-Physics Equations (`frontend/src/engine/simulation.js`)
-
-- **Queue Flow Conservation**: `Q(t + 1) = max(0, Q(t) + ArrivalRate(t) - Throughput(t))` with atomic integer deltas so `sum(zone.pax) === totalAttendance` holds exactly across every tick and split.
-- **Little's Law Wait Time**: `W = Q / Throughput` (minutes), where `Throughput = openLanes * 3 pax/min` (and `Infinity` / `BLOCKED` when a gate is closed with queued spectators).
-- **Spatial Crowd Density**: `D = Pax / Area` (`pax/m²`), guarded against zero-area, zero-lane, and negative-value inputs.
-- **Fruin / UK Green Guide Level-of-Service Thresholds**:
-  | Band | Density (`pax/m²`) | LoS | Tactical Color | Operational Meaning |
-  | --- | --- | --- | --- | --- |
-  | **Safe Flow** | `< 2.0` | LoS A–C | `#16A34A` Green | Free movement, normal ingress |
-  | **Elevated Load** | `2.0 – 3.0` | LoS D | `#D97706` Amber | Congestion forming, monitor closely |
-  | **Surge Warning** | `3.0 – 3.5` | LoS E | `#EA580C` Orange | Restricted flow, trigger relief actions |
-  | **Critical Crush** | `> 3.5` | LoS F | `#DC2626` Red | Immediate crush hazard / active alert |
+> **New:** Read the full **[Illustrated Operator & Staff Training Manual (`docs/OPERATOR_MANUAL.md`)](docs/OPERATOR_MANUAL.md)** (7 real step-by-step live screenshots, SGSA/NDMA standards table, and tactical emergency response matrix) — also accessible offline inside the app via the **`Manual`** header button.
 
 ---
 
-## Command Center Walkthrough
+## Light & Dark Control-Room Screenshots
 
-| Pre-Match Gate Mitigation | Halftime Peak Concourse Surge |
-| :---: | :---: |
-| ![Gate A Relief Turnstiles & Incident Audit](docs/screenshots/02-gate-mitigation-resolved.png) | ![Halftime Peak](docs/screenshots/03-halftime-peak.png) |
+### Workspace 1 — Gate Operations (Light Mode)
+![Workspace 1 — Gate Operations (Light Mode)](docs/screenshots/01-gate-operations-light.png)
 
-| Emergency Evacuation (Inverted Flow) | Normal Ingress (Safe Flow) |
-| :---: | :---: |
-| ![Emergency Evacuation](docs/screenshots/04-emergency-evacuation.png) | ![Normal Ingress](docs/screenshots/05-normal-ingress.png) |
+### Workspace 2 — Scenario Testing (Enlarged 3-Ring Map — Light & Dark Modes)
+![Workspace 2 — Scenario Testing (Light Mode)](docs/screenshots/02-scenario-testing-light.png)
 
-### Key Operational Capabilities
-- **Top Scenario & Playback Command Bar**: Switch cleanly between `Normal Ingress`, `Pre-Match Surge`, `Halftime Peak`, and `Emergency Evacuation` (inverting flow outward on the live stadium crowd); control playback with `Play/Pause`, `1x`, `2x`, `5x`, and `Reset`.
-- **Precision Interactive SVG Stadium Map**: Multi-tier architectural bowl (`North`, `South`, `East`, `West` concourses, `Upper Deck`, `Lower Bowl`, pitch, and perimeter `Gate A`–`Gate E` stations) with live density coloring, directional flow arrows (inverted outward in red during evacuation), queue/wait badges, and lane utilization bars.
-- **Zone & Gate Drill-Down Inspector**: Click any sector or gate to inspect `pax/m²`, occupancy %, inflow/outflow `pax/min`, net flow, and Little's Law wait time. Deploy deterministic mitigations:
-  - **Gates**: `Open Relief Turnstiles (+2 Lanes)`, `Open Auxiliary Lane`, `Close Turnstile Lane`, `Emergency Close / Reopen`.
-  - **Zones**: `Redirect Flow (25%)` to any target zone, `Trigger Local Egress (50%)`.
-- **Telemetry Trend & Sector Density Matrix**: Inline deterministic SVG trend line plotting the last 30 ticks of peak density against `2.0` elevated and `3.5` critical crush lines, paired with clickable sector density bars.
-- **Incident Ledger & Persistent Audit Trail**: Automatic deduplicated alerting for elevated/surge/critical density and `> 15 min` (or blocked) gate waits. Supports `Acknowledge`, `Dispatch Steward`, and `Resolve Incident` with inline operator **resolution notes** persisted under versioned `localStorage` schema (`venueflow_alert_history_v3`, with automatic migration from `v2`).
-- **Matchday Report Export**: Downloads timestamped **CSV** (RFC 4180 escaped with formula-injection protection, including `Resolved At` and `Resolution Note` columns) and structured **JSON** snapshots.
+![Workspace 2 — Scenario Testing (Dark Mode)](docs/screenshots/03-scenario-testing-dark.png)
 
 ---
 
-## Architecture & Cloud Topology
+## Intended Use: Staff Training & Field-Deployment Requirements
 
-**VenueFlow runs 100% self-contained on Vercel** because the deterministic crowd simulation engine executes entirely client-side in React/Vite with zero required backend API calls.
-
-An optional FastAPI service (`backend/main.py`) is included for server-hosted deployments or health-check linking (`GET /api/health`):
-- **Frontend (`frontend/`)**: React 18, Vite 5, Lucide Icons, Vitest, custom tactical CSS (`src/index.css`). Configured with `frontend/vercel.json` SPA rewrites and security headers.
-- **Optional Backend (`backend/`)**: FastAPI + Uvicorn (`GET /api/health`, SPA static fallback for `frontend/dist/`, HTTP `404` for unknown `/api/` routes). Supports env-driven `CORS_ORIGINS` / `ALLOWED_ORIGINS` / `FRONTEND_URL` and dynamic `PORT` in `backend/Dockerfile`.
-- **Environment Variable Handling (`frontend/src/config/api.js`)**: Zero hardcoded `localhost` URLs. When `VITE_API_URL` is unset, VenueFlow runs cleanly in `Standalone Client Engine` mode with zero outbound requests.
+1. **Ready Today for Training & Offline Planning:** VenueFlow is built to **train stadium safety officers, stewards, and police teams** on crowd-crush prevention, outer `Zone Ex` transit surges, SGSA/NDMA thresholds, and realistic tactical intervention timing — and can be used offline today as a manual pre-match gate planner and turnstile tally calculator.
+2. **Requirements for Live Automated Field Control:** Deploying VenueFlow for live automated crowd control inside an active stadium requires site-specific engineering upgrades:
+   - Certified laser-surveyed CAD/BIM architectural floor plans (replacing public OSM / capacity-scaled schematics),
+   - Direct wired LAN integration with physical turnstile controllers,
+   - Calibrated live CCTV overhead crowd-counting feeds, and
+   - Formal sign-off from local police, fire services, and disaster-management (NDMA) authorities.
 
 ---
 
-## Local Development & Verification
+## Quick-Start Operator Workflow
 
-### Frontend
+| Workspace | Purpose |
+| --- | --- |
+| **1. Gate Operations** *(Default)* | Select any of **260 real Indian stadiums**, enter a **one-time Bulk Ticket Manifest** (`Split: 100%` check + unticketed outer estimate rounded to nearest 50), adjust compact **`[-500] [-50]  ~count (±50)  [+50] [+500]`** police outer estimates, update wired turnstile tallies and manual lane/tier locks, click **`Apply & Log Action`** to execute real gate/filter updates, and export `CSV / JSON` Police Radio logs. |
+| **2. Scenario Testing** *(Single-Viewport)* | Click **`Sync & Test Scenario`** (clean start at `T+00:00`, `0 Active` alerts, `Mass Balance Verified`). Use **`Map Left`** (enlarged 3-Ring Stadium Flow Map) + **`3-Tab Operational Dock Right`** (`Zone Control`, `Tactics & Disruptions`, `Incidents`) + collapsible **`Detailed Zone Table, Crowding Chart & Fixed Venue Geo`** bottom drawer. Switch **Light / Dark** modes anytime (persisted offline in `venueflow_theme_v5`). |
+
+---
+
+## Physics Invariants & Safety Guarantees
+
+- **Hard Jam-Density Ceiling (`5.5 people/m²`):** Enforced across all 3 rings (`Zone Ex`, `Gate Aprons`, `Concourses`, `Bowls`). Overflow spills strictly upstream.
+- **Exact Global Mass Conservation (`Δ = 0`):** `ExternalHoldPool + ZoneEx + GateBuffers + InTransitReroutes + Concourses + Bowl + SafelyExited === TotalDispatched`.
+- **Ingress Zero-Drain Protection:** During `Pre-Match Surge` / `Normal Ingress`, spectators remain seated inside (`Exited === 0`); only `Post-Match Egress` / `Emergency Evacuation` drain outward. Switching back to ingress after an egress phase displays an explicit reset prompt.
+- **Unified `<= 20 min` Time Until Bottleneck (`TTC`):** Shared cap across engine (`regulatory_caps.js`), top KPI strip, and `Zone Control` (`No Bottleneck Forecast` / `Clear (>20m)` beyond 20 minutes).
+- **Lane-Conserving Tactics (`VIP / Manual QR`):** Reclaims idle lanes from VIP gates (`gate-d` / `gate-e`, retaining `>= 2` lanes/gate) onto congested `gate-a` / `gate-b` — zero phantom lanes created.
+- **Clean `localStorage` Persistence (`v5`):** Purges legacy `v3/v4` alert keys; persists Gate Operations (`venueflow_ops_state_v5`), alerts (`venueflow_alert_history_v5`), and theme (`venueflow_theme_v5`).
+
+---
+
+## Honest ML Retraining (`HistGradientBoosting` + `monotonic_cst`)
+
+Trained by [`ml/train_crowd_physics.py`](ml/train_crowd_physics.py) on **9,168** sliding windows across **172** real **Jülich** (`12` regimes incl. `corridor2` cam1/cam2 & `rotunde_2005_bottleneck`) + **Lyon MADRAS** (`10.5281/zenodo.13830435`) trajectory runs (`111` Train / `26` Cal / `35` Test, **`0 / 0 / 0` overlap**), exported to [`crowd_physics_model.json`](frontend/src/engine/crowd_physics_model.json) (`108.3 KB`, schema `3.0`).
+
+- **Pure Native Monotonicity:** `rawSpeedUpJumps = 0`, `rawEtaUpJumps = 0`, `rawProbDips = 0`; exact raw Python↔JS tree parity (`0.0` on `speed`/`var_v`/`eta`, `3.47e-18` on `prob`).
+- **Pure ML Below `3.8 people/m²`:** Smooth cubic blend only across `[3.8, 5.5]` into physical standstill (`0.10 m/s`, `η = 0.22`, `risk = 0.97`).
+
+| Target (Held-Out Unseen Runs) | Ensemble (`monotonic_cst` HGB) | Baseline | Conformal 90% Coverage |
+| --- | :---: | :---: | :---: |
+| Mean Speed $\hat{v}$ (m/s) | **MAE `0.0551` / RMSE `0.0858` / R² `0.9539`** | Weidmann 1D: `MAE 0.2569 / RMSE 0.3948 / R² 0.0221` | — |
+| Stream-Decomposed Jostling `Var(v)` | **MAE `0.0191` / RMSE `0.0327` / R² `0.7166`** | Train-Mean: `MAE 0.0416 / R² -0.0017` | **`90.02%`** (`+0.0247` offset) |
+| Throughput Efficiency $\eta \in (0,1]$ | **MAE `0.1187` / RMSE `0.1651` / R² `0.6879`** | Train-Mean: `MAE 0.2674 / R² -0.0219` | — |
+| Physical Crush-Surge Probability | **AUC `0.9947` / Brier `0.0260` / ECE `0.0108`** | Density-Only: `AUC 0.9937 / Brier 0.0311 / ECE 0.0203` | — |
+
+---
+
+## Connected All-India Datasets & Deployment
+- **`india_stadiums_master` (`260` venues):** `9 / 13` official anchors carry verified OSM way/relation IDs (`Uppal`, `Chinnaswamy`, `Narendra Modi`, `Eden Gardens`, `Salt Lake`, `JLN Delhi`, `DY Patil`, `Ekana`, `Greenfield`); `4` anchors hit temporary Overpass `429`/SSL timeouts; `202 / 260` carry `lat`/`lon` (`58` missing due to Wikidata outage HTTP 429). Every stadium carries a `data_confidence` tag.
+- **`india_stadium_events_incidents` (`20` events):** SQLite `PRAGMA foreign_key_check;` = `0` violations; **all `20 / 20` carry verifiable `source_url` & `source_label` citations.**
+- **BMRCL Namma Metro GTFS (`mdb-3634`):** Real `4.55 min` peak evening headway; HMRL Uppal slot at [`data/gtfs/hmrl/`](data/gtfs/hmrl/README.md).
+- **Minimal Bundle & Deploy Config:** Only `react`, `react-dom`, and `lucide-react` runtime deps. Root [`vercel.json`](vercel.json) builds and serves `frontend/dist` directly.
+
+---
+
+## Verification Summary
+
 ```bash
-cd frontend
-npm install
-npm run dev      # Dev server on http://localhost:3000
-npm test         # Vitest suite (17 tests)
-npm run build    # Production bundle in frontend/dist/
+python -m pytest ml/tests backend/tests -v
+cd frontend && npm test && npx tsc --noEmit && npm run build
 ```
 
-### Optional Backend
-```bash
-cd backend
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8080
-python -m pytest -v   # API & CORS suite (3 tests)
-```
-
-### Verified Checks (Latest Run)
-- **Randomness Audit**: `0` `Math.random()` occurrences in `frontend/src/` and `backend/`.
-- **Frontend Tests**: `17 / 17` passed (`src/engine/simulation.test.js` + `src/App.test.jsx`).
-- **Backend Tests**: `3 / 3` passed (`backend/tests/test_api.py`).
-- **Production Build**: `vite build` succeeded (`dist/assets/index-CqVjJhIZ.js` — `62.24 kB` gzipped).
-- **Live Browser Check (`1440×900` Headless Chrome)**: Zero horizontal overflow, zero console/page/local-request errors, verified Gate A relief-lane wait-time drop (`21 min -> 15 min`), alert resolution note persistence, and CSV/JSON downloads.
-
----
-
-## Cloud Deployment (Vercel Standalone / Optional Render API)
-
-### Option A — Recommended: Vercel Only (Self-Contained)
-1. **Import repo** on Vercel (or redeploy existing project).
-2. **Root Directory**: `frontend`
-3. **Framework Preset**: `Vite`
-4. **Build Command**: `npm run build`
-5. **Output Directory**: `dist`
-6. **Environment Variables**: Leave `VITE_API_URL` unset.
-
-### Option B — Optional: Vercel (`frontend`) + Render (`backend`)
-1. Deploy `backend/` as a Render Web Service (Root Directory: `backend`, Build: `pip install -r requirements.txt`, Start: `uvicorn main:app --host 0.0.0.0 --port $PORT`).
-2. Set Render Environment Variable: `CORS_ORIGINS=https://<your-vercel-domain>.vercel.app`.
-3. Set Vercel Environment Variable: `VITE_API_URL=https://<your-render-service>.onrender.com` and redeploy frontend.
-
----
-
-**Operational Notice**: VenueFlow is engineered for crowd-safety simulation, training, and operational planning. Validate emergency procedures against local fire and stadium safety regulations.
+- **Pytest (`ml/tests` + `backend/tests`):** **`11 / 11` passed** (leakage, Python↔JS tree parity `< 1e-6`, strict monotonicity, `20/20 source_url`, `260/260 data_confidence`).
+- **Vitest (`frontend`):** **`12 / 12` passed** (`simulation.test.js` 11/11 + `App.test.jsx` 1/1, including ingress `Exited === 0`, unified `<= 20m` TTC, Light/Dark theme persistence, and Operator Manual modal).
+- **TypeScript (`npx tsc --noEmit`) & Vite Build:** Exit `0`, zero errors.
+- **Playwright Live Audit (`1440×900` Light + Dark):** `0` horizontal overflow, `0` CSS/JSX/SVG text `< 12px`, **`0` external network requests**, `0` console errors, `0` page errors.
