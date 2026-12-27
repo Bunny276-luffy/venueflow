@@ -11,6 +11,8 @@
 Major matchdays and concerts routinely saturate cellular networks outside Indian stadiums. **VenueFlow** executes 100% locally inside the browser using deterministic engineering equations and pre-trained pedestrian-dynamics decision trees (`crowd_physics_model.json`, `108.3 KB`) — requiring **zero internet connectivity, zero cloud APIs, and zero external font servers** during operations.
 
 > **Important Scope Notice:** VenueFlow is designed for **staff training, pre-match gate planning, manual turnstile tally tracking, and incident drill rehearsals**. It is **not** wired to live CCTV cameras or physical turnstile hardware in its standalone configuration. See [Section 5](#5-field-deployment-upgrade-requirements) before integrating into an active live venue.
+>
+> **Disclaimer:** **VenueFlow is an independent academic and staff-training engineering project and is not affiliated with or endorsed by BCCI, SGSA, NDMA, BMRCL, HMRL, or any cited research institution.**
 
 ### Light & Dark Control-Room Modes
 Use the **Light / Dark** toggle button in the top navigation bar (persisted offline in `venueflow_theme_v5`):
@@ -140,3 +142,7 @@ VenueFlow is ready **today** for offline staff training, tabletop emergency exer
 2. **Wired Turnstile Integration:** Connect directly to local LAN turnstile controllers for real-time validated ingress/egress headcounts (zero internet dependency).
 3. **Calibrated CCTV Crowd Counting:** Integrate privacy-safe overhead pedestrian density feeds calibrated to each camera's perspective matrix.
 4. **Formal Authority Sign-Off:** Review and certify all tactical holds, invacuation sectors, and evacuation caps with local police, fire services, and NDMA authorities.
+
+---
+
+*Data attribution, experiment DOIs, scientific literature, and open-source software credits: [`CREDITS.md`](../CREDITS.md) · Project overview: [`README.md`](../README.md)*

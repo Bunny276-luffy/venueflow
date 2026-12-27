@@ -27,6 +27,8 @@
    - Calibrated live CCTV overhead crowd-counting feeds, and
    - Formal sign-off from local police, fire services, and disaster-management (NDMA) authorities.
 
+> **Disclaimer:** **VenueFlow is an independent academic and staff-training engineering project and is not affiliated with or endorsed by BCCI, SGSA, NDMA, BMRCL, HMRL, or any cited research institution.**
+
 ---
 
 ## Quick-Start Operator Workflow
@@ -84,3 +86,16 @@ cd frontend && npm test && npx tsc --noEmit && npm run build
 - **Vitest (`frontend`):** **`12 / 12` passed** (`simulation.test.js` 11/11 + `App.test.jsx` 1/1, including ingress `Exited === 0`, unified `<= 20m` TTC, Light/Dark theme persistence, and Operator Manual modal).
 - **TypeScript (`npx tsc --noEmit`) & Vite Build:** Exit `0`, zero errors.
 - **Playwright Live Audit (`1440×900` Light + Dark):** `0` horizontal overflow, `0` CSS/JSX/SVG text `< 12px`, **`0` external network requests**, `0` console errors, `0` page errors.
+
+---
+
+## Credits, Data Attribution & Scientific References
+
+Full experiment-by-experiment DOIs, authors from archive metadata, licenses, and open-source software attributions are documented in **[`CREDITS.md`](CREDITS.md)**:
+
+- **Empirical Crowd Datasets:** Forschungszentrum Jülich Pedestrian Dynamics Data Archive (`ped.fz-juelich.de`, CC BY 4.0 — 10 exact `10.34735/ped.*` DOIs + CroMa 2021) and Lyon MADRAS *Fête des Lumières* dataset ([`10.5281/zenodo.13830435`](https://doi.org/10.5281/zenodo.13830435), CC BY 4.0).
+- **Foundational Literature:** Helbing, Johansson & Al-Abideen (2007, [`10.1103/PhysRevE.75.046109`](https://doi.org/10.1103/PhysRevE.75.046109)), Weidmann (1993, [`10.3929/ethz-a-000687810`](https://doi.org/10.3929/ethz-a-000687810)), Fruin (1971), Zuriguel et al. (2014, [`10.1038/srep07324`](https://doi.org/10.1038/srep07324)), and Illiyas et al. (2013, [`10.1016/j.ijdrr.2013.09.003`](https://doi.org/10.1016/j.ijdrr.2013.09.003)).
+- **Geospatial & Transit Data:** OpenStreetMap Contributors (`ODbL 1.0`), Wikimedia / Wikidata Contributors (`CC0 1.0`), BMRCL Namma Metro GTFS (`Vonter/bmrcl-gtfs` / `mdb-3634`), and published HMRL / LTMRHL ridership bounds.
+- **Safety Standards & Software:** UK SGSA *Green Guide (6th Ed.)*, NDMA *Managing Crowds at Events and Venues of Mass Gathering (2014)*, plus React, Vite, Vitest, Lucide Icons, Python, scikit-learn, NumPy, SciPy, and FastAPI.
+
+> **VenueFlow is an independent academic and staff-training engineering project and is not affiliated with or endorsed by BCCI, SGSA, NDMA, BMRCL, HMRL, or any cited research institution.**
